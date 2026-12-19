@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-display: "Outfit Variable", "Manrope Variable", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-carbon-950: #040406;
+  --color-carbon-900: #08080b;
+  --color-carbon-850: #0d0d11;
+  --color-carbon-800: #131318;
+  --color-carbon-700: #1e1e24;
+  --color-chrome-50: #fafafa;
+  --color-chrome-100: #f4f4f5;
+  --color-chrome-200: #e4e4e7;
+  --color-chrome-300: #d4d4d8;
+  --color-chrome-400: #a1a1aa;
+  --color-chrome-500: #71717a;
+  --color-lume: #c9f2d9;
+}
+
+:root {
+  color-scheme: dark;
+  --chrome: linear-gradient(135deg, #ffffff 0%, #d4d4d8 30%, #7d7d88 55%, #f4f4f5 78%, #9a9aa3 100%);
+}
+
+html { scroll-behavior: smooth; overflow-x: clip; }
+body {
+  background: #050507;
+  color: var(--color-chrome-100);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+::selection { background: #f4f4f5; color: #040406; }
+
+@layer components {
+/* Chrome text: gradiente metálico con un filo de luz arriba */
+.text-chrome {
+  background: var(--chrome);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glass: tres capas -> fondo translúcido, borde con degradé (simula bisel pulido) y brillo interno superior */
+.glass {
+  position: relative;
+  background: linear-gradient(180deg, rgba(28, 28, 34, 0.55), rgba(12, 12, 16, 0.45));
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 50px -20px rgba(0, 0, 0, 0.7);
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, rgba(255,255,255,0.35), rgba(255,255,255,0.06) 35%, rgba(255,255,255,0.02) 60%, rgba(255,255,255,0.22));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Botones: un solo sistema, minimalista estilo Apple con identidad cromada.
+   Forma de píldora, tipografía media, sin sombras externas.
+   Al pasar el mouse: el botón se llena de cromo líquido (ver HoverChrome).
+   .btn (44px, mínimo táctil recomendado) · .btn-sm (34px) · .btn-lg (54px)
+   .btn-chrome = acción principal, plata satinada · .btn-glass = secundaria, vidrio oscuro */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 980px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 400ms ease, background-color 400ms ease, text-shadow 400ms ease, border-color 400ms ease, box-shadow 400ms ease, transform 150ms ease;
+}
+/* Capa de cromo pulido: aparece con fundido al hover */
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #ffffff 0%, #ececef 45%, #d9d9de 100%);
+  opacity: 0;
+  transition: opacity 450ms cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.btn-chrome:hover:not(:disabled)::before, .btn-wa:hover:not(:disabled)::before { opacity: 1; }
+/* LiquidChrome dentro del botón con hover (lo pone HoverChrome). Entra como
+   una gota de metal que se expande desde donde entra el mouse y sale
+   encogiéndose hacia donde sale. El degradé de ::before queda debajo como
+   respaldo en táctiles o sin WebGL2. */
+.btn > .btn-liquid {
+  position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none;
+  clip-path: circle(0% at var(--lx, 50%) var(--ly, 50%));
+  transition: clip-path 850ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+.btn.is-liquid > .btn-liquid { clip-path: circle(150% at var(--lx, 50%) var(--ly, 50%)); }
+/* Velo claro sobre el líquido: baja el contraste del metal para que el texto se lea */
+.btn > .btn-liquid::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.66), rgba(255,255,255,0.5) 50%, rgba(255,255,255,0.62));
+}
+.btn-chrome:hover:not(:disabled) {
+  color: #050506;
+  text-shadow: 0 0 1px rgba(255,255,255,0.9), 0 0 10px rgba(255,255,255,0.85);
+}
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:focus-visible { outline: 2px solid rgba(244, 244, 245, 0.9); outline-offset: 3px; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn-sm { height: 2.125rem; padding: 0 0.95rem; font-size: 0.8125rem; }
+.btn-lg { height: 3.375rem; padding: 0 1.75rem; font-size: 1.0625rem; }
+
+.btn-chrome {
+  color: #111114;
+  background: linear-gradient(180deg, #f7f7f9 0%, #e6e6ea 55%, #d6d6dc 100%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+.btn-chrome:hover:not(:disabled) { box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,0.2), 0 0 24px rgba(228, 228, 231, 0.25); }
+
+.btn-glass {
+  color: #f5f5f7;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+/* El vidrio se vuelve cromo al hover: texto oscuro para mantener contraste */
+/* Secundarios: sin cromo líquido. El vidrio se aclara, el borde se vuelve
+   plateado con un brillo leve y el texto pasa a blanco puro. */
+.btn-glass:hover:not(:disabled) {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(228, 228, 231, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 0 1px rgba(228, 228, 231, 0.15), 0 0 22px rgba(228, 228, 231, 0.18);
+}
+
+/* WhatsApp: verde de la marca, con el mismo tratamiento metálico en verde */
+.btn-wa {
+  color: #fff;
+  background: linear-gradient(180deg, #4ce68a 0%, #25d366 50%, #1ba653 100%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(0,0,0,0.18), 0 8px 30px rgba(0,0,0,0.5);
+}
+.btn-wa::before { background: linear-gradient(180deg, #6eeea0 0%, #2fd571 50%, #1fae58 100%); }
+.btn-wa > .btn-liquid::after { background: linear-gradient(180deg, rgba(37,211,102,0.35), rgba(18,122,58,0.25) 50%, rgba(37,211,102,0.35)); }
+.btn-wa:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 0 28px rgba(37,211,102,0.45), 0 8px 30px rgba(0,0,0,0.5); }
+.btn-wa svg { filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35)); }
+
+/* Vidrio que al hover pinta de verde WhatsApp solo el borde y las letras */
+.btn-glass.btn-hover-wa:hover:not(:disabled) {
+  color: #25d366;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: #25d366;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Botón oscuro: para usar sobre fondos cromados (bloque "¿No sabés cuál elegir?") */
+.btn-dark {
+  color: #f4f4f5;
+  background: linear-gradient(180deg, #1b1b20 0%, #0a0a0c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 10px 30px rgba(0,0,0,0.45);
+}
+.btn-dark:hover:not(:disabled) {
+  color: #050506;
+  border-color: rgba(255,255,255,0.6);
+  text-shadow: 0 0 1px rgba(255,255,255,0.9), 0 0 10px rgba(255,255,255,0.85);
+}
+
+/* Cupón recortable: metal holográfico (tornasolado pastel que se desliza lento), muescas a los costados y en la línea de
+   corte (máscara con círculos transparentes), troquel punteado. */
+.coupon {
+  --notch: 9px;
+  --cut: 68%;
+  color: #121215;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.2) 0 1px, rgba(0,0,0,0.03) 1px 2px, transparent 2px 4px),
+    linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0) 45%, rgba(0,0,0,0.06)),
+    linear-gradient(110deg, #ffd1e8 0%, #d9c8ff 26%, #bfe3ff 50%, #c4f5df 74%, #fff1b8 100%);
+  background-size: auto, auto, 220% 100%;
+  animation: coupon-holo 9s ease-in-out infinite alternate;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+  filter: drop-shadow(0 10px 24px rgba(0,0,0,0.45));
+}
+@keyframes coupon-holo { from { background-position: 0 0, 0 0, 0% 50%; } to { background-position: 0 0, 0 0, 100% 50%; } }
+.coupon-cut {
+  width: 0;
+  border-left: 2px dashed rgba(18, 18, 21, 0.35);
+  margin: 8px 0;
+}
+
+/* Metales de los niveles: textura fija (sin animación), acero cepillado en
+   líneas finas sobre un reflejo de horizonte, cada uno con el tono de su material. */
+.metal {
+  --hi: #ffffff; --mid: #c4c4c8; --band: #6b6b72; --lo: #e4e4e7;
+  color: var(--mid);
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.10) 0 1px, rgba(0,0,0,0.06) 1px 2px, transparent 2px 4px),
+    linear-gradient(180deg, var(--hi) 0%, var(--mid) 42%, var(--band) 52%, var(--mid) 64%, var(--lo) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,0.6));
+}
+.metal-dot {
+  background: linear-gradient(180deg, var(--hi), var(--mid) 45%, var(--band) 55%, var(--lo));
+  box-shadow: 0 0 0 3px rgba(9,9,11,0.9), 0 0 14px color-mix(in srgb, var(--mid) 60%, transparent);
+}
+/* Acero inoxidable: gris neutro frío */
+.metal-acero   { --hi: #f4f4f5; --mid: #a8a9b0; --band: #55565e; --lo: #d4d4d8; }
+/* Titanio: gris más oscuro con un leve tono azulado */
+.metal-titanio { --hi: #dfe3ea; --mid: #878d99; --band: #3f444e; --lo: #b3b9c4; }
+/* Oro amarillo */
+.metal-oro     { --hi: #fff4cf; --mid: #d9b05a; --band: #7a5716; --lo: #f0d28a; }
+/* Platino: el más blanco y luminoso */
+.metal-platino { --hi: #ffffff; --mid: #e6e7ec; --band: #9a9ca6; --lo: #f7f7f9; }
+
+/* Fondo de caja (caseback): acero cepillado en anillos concéntricos */
+.caseback {
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(0,0,0,0.06) 0 1px, transparent 1px 3px),
+    conic-gradient(from 200deg, #8f9098, #e4e4e7, #6b6b74, #d4d4d8, #7c7d86, #f4f4f5, #8f9098);
+}
+
+/* Grano de película fijo: rompe el banding de los degradés oscuros */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Bisel moleteado tipo diver, usado como separador decorativo */
+.knurl {
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 6px);
+  mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+}
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+}
