@@ -50,7 +50,9 @@ export default function Home() {
 
         </div>
 
-        <HeroWatch3D />
+        <div className="relative mx-auto w-full max-w-md">
+          <HeroWatch3D />
+        </div>
       </section>
 
       {/* PROMESAS */}
