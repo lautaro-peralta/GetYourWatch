@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import MetallicPaint from './reactbits/MetallicPaint';
 import { EMAIL, INSTAGRAM_URL, WHATSAPP_URL } from '../data/catalog';
 import { useStore } from '../store';
+import { InstagramIcon, MailIcon, WhatsAppIcon } from './ui/SocialIcons';
 
 export default function Footer() {
   const { cartOpen, accountOpen } = useStore();
@@ -19,15 +20,31 @@ export default function Footer() {
           <Link to="/tienda" className="transition-colors duration-300 hover:text-chrome-100">Relojes</Link>
           <Link to="/preguntas" className="transition-colors duration-300 hover:text-chrome-100">Preguntas frecuentes</Link>
         </nav>
-        <div className="flex flex-col gap-2">
-          <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="transition-colors duration-300 hover:text-chrome-100">WhatsApp</a>
-          <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="transition-colors duration-300 hover:text-chrome-100">Instagram · @getyourwatch.ros</a>
-          <a href={`mailto:${EMAIL}`} className="transition-colors duration-300 hover:text-chrome-100">{EMAIL}</a>
+        <div className="flex items-start gap-3 sm:justify-end">
+          {[
+            { href: WHATSAPP_URL, label: 'WhatsApp', Icon: WhatsAppIcon, ext: true },
+            { href: INSTAGRAM_URL, label: 'Instagram @getyourwatch.ros', Icon: InstagramIcon, ext: true },
+            { href: `mailto:${EMAIL}`, label: `Mail: ${EMAIL}`, Icon: MailIcon, ext: false },
+          ].map(({ href, label, Icon, ext }) => (
+            <a
+              key={label}
+              href={href}
+              {...(ext ? { target: '_blank', rel: 'noreferrer' } : {})}
+              aria-label={label}
+              title={label}
+              className="grid h-11 w-11 place-items-center rounded-full bg-white/5 text-chrome-300 ring-1 ring-white/10 transition duration-300 hover:-translate-y-0.5 hover:bg-white/10 hover:text-white hover:ring-white/40"
+            >
+              <Icon />
+            </a>
+          ))}
         </div>
       </div>
       {/* pb-28: espacio para el desenfoque fijo de abajo (80 px) y el botón de WhatsApp en el celular */}
       <p className="mx-auto max-w-6xl border-t border-white/10 px-6 pb-28 pt-6 text-center text-xs leading-relaxed text-chrome-300">
         © {new Date().getFullYear()} GetYourWatch. Las marcas mencionadas pertenecen a sus respectivos dueños.
+        <span className="mt-3 block text-[10px] font-semibold uppercase tracking-[0.3em] text-chrome-500">
+          Powered by <span className="text-chrome">Lince-Automate</span>
+        </span>
       </p>
     </footer>
   );

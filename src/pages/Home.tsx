@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ShieldCheck, MapPin, Truck } from 'lucide-react';
 import BlurText from '../components/reactbits/BlurText';
 import ShinyText from '../components/reactbits/ShinyText';
-import TiltedCard from '../components/reactbits/TiltedCard';
+import HeroWatch3D from '../components/ui/HeroWatch3D';
 import MetalIcon from '../components/ui/MetalIcon';
 import LiquidChrome from '../components/reactbits/LiquidChrome';
 import ProductCard from '../components/ui/ProductCard';
@@ -50,31 +50,7 @@ export default function Home() {
 
         </div>
 
-        <div className="relative mx-auto w-full max-w-md">
-          <TiltedCard
-            imageSrc="./img/citizen-nj0150.webp"
-            altText="Citizen Tsuyosa NJ0150-56E, automático de acero con esfera negra"
-            containerHeight="460px"
-            containerWidth="100%"
-            imageHeight="460px"
-            imageWidth="100%"
-            rotateAmplitude={10}
-            scaleOnHover={1.03}
-            radius={28}
-            glare={0.35}
-            showTooltip={false}
-            displayOverlayContent
-            overlayContent={
-              <div className="glass absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl px-4 py-3">
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-chrome-400">En vidriera</p>
-                  <p className="font-display text-chrome-100">Citizen Tsuyosa</p>
-                </div>
-                <p className="font-mono text-xs text-chrome-400">NJ0150-56E</p>
-              </div>
-            }
-          />
-        </div>
+        <HeroWatch3D />
       </section>
 
       {/* PROMESAS */}
