@@ -136,6 +136,8 @@ const AUTH_ERRORS: [RegExp, string][] = [
   [/invalid login credentials/i, 'El mail o la contraseña no coinciden.'],
   [/email not confirmed/i, 'Todavía no confirmaste tu mail. Revisá tu casilla (y el spam).'],
   [/already registered|already exists/i, 'Ya hay una cuenta con ese mail.'],
+  [/email.*invalid|invalid.*email/i, 'Ese mail no parece válido. Revisalo.'],
+  [/sending.*email|confirmation email/i, 'No pudimos mandarte el mail de confirmación. Probá en un rato o escribinos por WhatsApp.'],
   [/password/i, 'La contraseña tiene que tener al menos 8 caracteres.'],
   [/rate limit|too many/i, 'Demasiados intentos. Probá de nuevo en unos minutos.'],
   [/fetch|network/i, 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.'],
