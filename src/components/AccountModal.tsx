@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store';
 import { tierFor, TIERS } from '../data/catalog';
+import Turnstile, { TURNSTILE_SITE_KEY, type TurnstileHandle } from './Turnstile';
 
 export default function AccountModal() {
   const { accountOpen, setAccountOpen, user, login, register, logout, backend } = useStore();
@@ -11,6 +12,8 @@ export default function AccountModal() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const captchaRef = useRef<TurnstileHandle>(null);
   const navigate = useNavigate();
 
   const close = () => {
@@ -23,13 +26,19 @@ export default function AccountModal() {
     e.preventDefault();
     if (busy) return;
     const f = new FormData(e.currentTarget);
+    setInfo(null);
+    if (backend && TURNSTILE_SITE_KEY && !captcha) {
+      setError('Esperá un segundo: estamos comprobando que no seas un bot.');
+      return;
+    }
     setBusy(true);
     setError(null);
-    setInfo(null);
+    const token = captcha ?? undefined;
     const r =
       tab === 'in'
-        ? await login(String(f.get('email')), String(f.get('password')))
-        : await register(String(f.get('name')), String(f.get('email')), String(f.get('password')));
+        ? await login(String(f.get('email')), String(f.get('password')), token)
+        : await register(String(f.get('name')), String(f.get('email')), String(f.get('password')), token);
+    captchaRef.current?.reset();
     setBusy(false);
     setError(r.error ?? null);
     setInfo(r.info ?? null);
@@ -134,6 +143,7 @@ export default function AccountModal() {
                       </Reveal>
                     )}
                   </AnimatePresence>
+                  {backend && <Turnstile ref={captchaRef} onToken={setCaptcha} />}
                   <button className="btn btn-chrome mt-3 w-full" disabled={busy} aria-busy={busy}>
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.span

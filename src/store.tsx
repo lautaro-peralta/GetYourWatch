@@ -49,8 +49,8 @@ interface Backend {
   featuredIds: string[];
   toggleFeatured: (id: string) => void;
   user: User | null;
-  login: (email: string, password: string) => Promise<AuthResult>;
-  register: (name: string, email: string, password: string) => Promise<AuthResult>;
+  login: (email: string, password: string, captchaToken?: string) => Promise<AuthResult>;
+  register: (name: string, email: string, password: string, captchaToken?: string) => Promise<AuthResult>;
   logout: () => Promise<void>;
   customers: User[];
   loadCustomers: () => void;
@@ -138,6 +138,7 @@ const AUTH_ERRORS: [RegExp, string][] = [
   [/already registered|already exists/i, 'Ya hay una cuenta con ese mail.'],
   [/email.*invalid|invalid.*email/i, 'Ese mail no parece válido. Revisalo.'],
   [/sending.*email|confirmation email/i, 'No pudimos mandarte el mail de confirmación. Probá en un rato o escribinos por WhatsApp.'],
+  [/captcha/i, 'No pudimos comprobar que no seas un bot. Esperá un segundo y probá de nuevo.'],
   [/password/i, 'La contraseña tiene que tener al menos 8 caracteres.'],
   [/rate limit|too many/i, 'Demasiados intentos. Probá de nuevo en unos minutos.'],
   [/fetch|network/i, 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.'],
@@ -197,16 +198,16 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
       }
     },
     user,
-    login: async (email, password) => {
-      const { error } = await sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+    login: async (email, password, captchaToken) => {
+      const { error } = await sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password, options: { captchaToken } });
       return error ? { error: authError(error.message) } : {};
     },
-    register: async (name, email, password) => {
+    register: async (name, email, password, captchaToken) => {
       if (password.length < 8) return { error: 'La contraseña tiene que tener al menos 8 caracteres.' };
       const { data, error } = await sb.auth.signUp({
         email: email.trim().toLowerCase(),
         password,
-        options: { data: { name: name.trim() }, emailRedirectTo: location.origin + location.pathname },
+        options: { data: { name: name.trim() }, emailRedirectTo: location.origin + location.pathname, captchaToken },
       });
       if (error) return { error: authError(error.message) };
       // Supabase no avisa si el mail ya existía (para no revelar cuentas): devuelve un usuario sin identidades.
