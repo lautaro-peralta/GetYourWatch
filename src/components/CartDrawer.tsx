@@ -1,36 +1,83 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { X, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { usd, useStore } from '../store';
+import { useEffect, useState } from 'react';
+import { usd, useStore, type Quote } from '../store';
 import WatchImage from './ui/WatchImage';
-import { tierFor, WHATSAPP_URL } from '../data/catalog';
+import { WHATSAPP_URL } from '../data/catalog';
 
 export default function CartDrawer() {
-  const { cartOpen, setCartOpen, cart, products, removeFromCart, user, promos, notify } = useStore();
+  const { cartOpen, setCartOpen, cart, products, removeFromCart, clearCart, user, notify, quote, placeOrder, backend } = useStore();
   const [code, setCode] = useState('');
   const [applied, setApplied] = useState<string | null>(null);
+  const [q, setQ] = useState<Quote | null>(null);
+  const [sending, setSending] = useState(false);
 
   const items = products.filter(p => cart.includes(p.id));
-  const subtotal = items.reduce((a, p) => a + p.price, 0);
-  const tier = user ? tierFor(user.months) : null;
-  const promo = promos.find(p => p.code === applied && p.active);
-  // Se aplica el mejor descuento, no se acumulan.
-  const pct = Math.max(tier?.pct ?? 0, promo?.percent ?? 0);
-  const source = pct === 0 ? null : promo && promo.percent >= (tier?.pct ?? 0) ? `Cupón ${promo.code}` : `Nivel ${tier?.name}`;
-  const total = subtotal * (1 - pct / 100);
+  const key = cart.join(',');
 
-  const apply = () => {
+  // El presupuesto (descuento por nivel o cupón, el mejor de los dos) lo calcula la base.
+  useEffect(() => {
+    if (!cartOpen || cart.length === 0) return setQ(null);
+    let live = true;
+    quote(cart, applied)
+      .then(r => live && setQ(r))
+      .catch(() => live && setQ(null));
+    return () => {
+      live = false;
+    };
+  }, [cartOpen, key, applied, user?.id, user?.months]);
+
+  const subtotal = q?.subtotal ?? items.reduce((a, p) => a + p.price, 0);
+  const pct = q?.pct ?? 0;
+  const total = q?.total ?? subtotal;
+  const source = q?.source ?? null;
+
+  const apply = async () => {
     const c = code.trim().toUpperCase();
-    const p = promos.find(x => x.code === c);
-    if (!p || !p.active) return notify('Ese cupón no existe o ya venció.');
-    if (p.firstPurchaseOnly && user && user.purchases > 0) return notify('Ese cupón es solo para la primera compra.');
-    setApplied(c);
-    notify(`Cupón ${c} aplicado`);
+    if (!c) return;
+    try {
+      const r = await quote(cart, c);
+      if (r.promoError) return notify(r.promoError);
+      setApplied(c);
+      setQ(r);
+      notify(`Cupón ${c} aplicado`);
+    } catch {
+      notify('No pudimos validar el cupón. Probá de nuevo.');
+    }
   };
 
-  const message = encodeURIComponent(
-    `Hola! Quiero consultar por:\n${items.map(p => `• ${p.brand} ${p.ref}`).join('\n')}\nTotal estimado: ${usd(total)}${source ? ` (${source})` : ''}`,
-  );
+  const message = (orderId: number | null, t: number, src: string | null) =>
+    encodeURIComponent(
+      `Hola! ${orderId ? `Te escribo por el pedido #${orderId}:` : 'Quiero consultar por:'}\n${items.map(p => `• ${p.brand} ${p.ref}`).join('\n')}\nTotal estimado: ${usd(t)}${src ? ` (${src})` : ''}`,
+    );
+
+  // Registra el pedido y abre WhatsApp con el número. La pestaña se abre antes de
+  // esperar a la base para que el navegador no la bloquee como ventana emergente.
+  const checkout = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!backend) {
+      // En la demo el enlace abre WhatsApp solo; el pedido queda en el panel de este navegador.
+      placeOrder(cart, applied).catch(() => {});
+      return;
+    }
+    e.preventDefault();
+    if (sending) return;
+    setSending(true);
+    const tab = window.open('', '_blank');
+    let url = `${WHATSAPP_URL}?text=${message(null, total, source)}`;
+    try {
+      const r = await placeOrder(cart, applied);
+      url = `${WHATSAPP_URL}?text=${message(r.orderId, r.total, r.source)}`;
+      clearCart();
+      setApplied(null);
+      setCode('');
+      notify(`Pedido #${r.orderId} registrado`);
+    } catch {
+      notify('No pudimos registrar el pedido, pero igual te pasamos a WhatsApp.');
+    }
+    if (tab) tab.location.href = url;
+    else window.location.href = url;
+    setSending(false);
+  };
 
   return (
     <AnimatePresence>
@@ -112,12 +159,14 @@ export default function CartDrawer() {
                 {pct > 0 && <Row k={`${source} · ${pct}%`} v={`− ${usd(subtotal - total)}`} />}
                 <Row k="Total" v={usd(total)} strong />
                 <a
-                  href={`${WHATSAPP_URL}?text=${message}`}
+                  href={`${WHATSAPP_URL}?text=${message(null, total, source)}`}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={checkout}
+                  aria-busy={sending}
                   className="btn btn-lg btn-chrome w-full"
                 >
-                  Cerrar la compra por WhatsApp
+                  {sending ? 'Registrando el pedido…' : 'Cerrar la compra por WhatsApp'}
                 </a>
                 <p className="text-center text-xs text-chrome-500">Te confirmamos stock y forma de pago en el momento.</p>
               </div>

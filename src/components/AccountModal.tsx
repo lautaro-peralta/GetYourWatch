@@ -6,27 +6,36 @@ import { useStore } from '../store';
 import { tierFor, TIERS } from '../data/catalog';
 
 export default function AccountModal() {
-  const { accountOpen, setAccountOpen, user, login, register, logout } = useStore();
+  const { accountOpen, setAccountOpen, user, login, register, logout, backend } = useStore();
   const [tab, setTab] = useState<'in' | 'up'>('in');
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
 
   const close = () => {
     setAccountOpen(false);
     setError(null);
+    setInfo(null);
   };
 
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (busy) return;
     const f = new FormData(e.currentTarget);
-    const err =
+    setBusy(true);
+    setError(null);
+    setInfo(null);
+    const r =
       tab === 'in'
-        ? login(String(f.get('email')), String(f.get('password')))
-        : register(String(f.get('name')), String(f.get('email')), String(f.get('password')));
-    setError(err);
+        ? await login(String(f.get('email')), String(f.get('password')))
+        : await register(String(f.get('name')), String(f.get('email')), String(f.get('password')));
+    setBusy(false);
+    setError(r.error ?? null);
+    setInfo(r.info ?? null);
   };
 
-  const quick = (email: string) => setError(login(email, 'demo1234'));
+  const quick = async (email: string) => setError((await login(email, 'demo1234')).error ?? null);
 
   return (
     <AnimatePresence>
@@ -64,8 +73,8 @@ export default function AccountModal() {
                   close();
                   navigate('/panel');
                 }}
-                onLogout={() => {
-                  logout();
+                onLogout={async () => {
+                  await logout();
                   close();
                 }}
               />
@@ -80,6 +89,7 @@ export default function AccountModal() {
                       onClick={() => {
                         setTab(t);
                         setError(null);
+                        setInfo(null);
                       }}
                       aria-pressed={tab === t}
                       className={`relative rounded-full py-2 transition-colors duration-300 ${tab === t ? 'text-carbon-950' : 'text-chrome-400 hover:text-chrome-200'}`}
@@ -118,17 +128,22 @@ export default function AccountModal() {
                         <p className="text-sm text-red-300" role="alert">{error}</p>
                       </Reveal>
                     )}
+                    {info && (
+                      <Reveal key="info" top>
+                        <p className="rounded-2xl bg-white/5 px-4 py-3 text-sm text-chrome-200 ring-1 ring-white/10" role="status">{info}</p>
+                      </Reveal>
+                    )}
                   </AnimatePresence>
-                  <button className="btn btn-chrome mt-3 w-full">
+                  <button className="btn btn-chrome mt-3 w-full" disabled={busy} aria-busy={busy}>
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.span
-                        key={tab}
+                        key={busy ? 'busy' : tab}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.2 }}
                       >
-                        {tab === 'in' ? 'Entrar' : 'Crear cuenta'}
+                        {busy ? 'Un momento…' : tab === 'in' ? 'Entrar' : 'Crear cuenta'}
                       </motion.span>
                     </AnimatePresence>
                   </button>
@@ -141,7 +156,8 @@ export default function AccountModal() {
                   </AnimatePresence>
                 </form>
 
-                {/* Solo para el prototipo: sacar antes de publicar */}
+                {/* Solo en el modo demo (sin Supabase configurado) */}
+                {!backend && (
                 <div className="mt-6 border-t border-dashed border-white/15 pt-4">
                   <p className="mb-2 text-xs text-chrome-500">Cuentas de prueba (solo en la demo)</p>
                   <div className="grid grid-cols-3 gap-2 text-xs">
@@ -150,6 +166,7 @@ export default function AccountModal() {
                     <Demo label="Admin" sub="Panel" onClick={() => quick('admin@gyw.com')} />
                   </div>
                 </div>
+                )}
               </motion.div>
             )}
             </AnimatePresence>
