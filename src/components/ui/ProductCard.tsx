@@ -1,4 +1,5 @@
-import { Plus, Check, RotateCcw } from 'lucide-react';
+import { Plus, RotateCcw } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SpotlightCard from '../reactbits/SpotlightCard';
@@ -98,11 +99,60 @@ export default function ProductCard({ p }: { p: Product }) {
           <button
             onClick={() => addToCart(p.id)}
             disabled={inCart}
-            className={`btn shrink-0 ${inCart ? 'btn-glass' : 'btn-chrome'}`}
+            className={`btn btn-chrome shrink-0 ${inCart ? 'is-added' : ''}`}
             aria-label={inCart ? `${p.ref} ya está en el carrito` : `Agregar ${p.ref} al carrito`}
           >
-            {inCart ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-            {inCart ? 'En el carrito' : 'Lo quiero'}
+            {/* El + gira y se desvanece; el tic se dibuja trazo a trazo */}
+            <span className="relative grid h-4 w-4 place-items-center" aria-hidden="true">
+              <AnimatePresence initial={false}>
+                {inCart ? (
+                  <motion.svg
+                    key="check"
+                    viewBox="0 0 24 24"
+                    className="absolute h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2.4}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    exit={{ opacity: 0 }}
+                  >
+                    <motion.path
+                      d="M5 12.5l4.5 4.5L19 7.5"
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.45, delay: 0.18, ease: [0.22, 0.8, 0.24, 1] }}
+                    />
+                  </motion.svg>
+                ) : (
+                  <motion.span
+                    key="plus"
+                    className="absolute"
+                    initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
+                    animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                    exit={{ rotate: 135, scale: 0.3, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: [0.22, 0.8, 0.24, 1] }}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </span>
+            {/* Los dos textos apilados: el botón no cambia de ancho al alternar */}
+            <span className="grid">
+              {(['Lo quiero', 'En el carrito'] as const).map((label, i) => (
+                <span
+                  key={label}
+                  className="col-start-1 row-start-1 text-center transition-all duration-500"
+                  style={{
+                    opacity: inCart === (i === 1) ? 1 : 0,
+                    transform: inCart === (i === 1) ? 'none' : `translateY(${i === 1 ? 6 : -6}px)`,
+                  }}
+                >
+                  {label}
+                </span>
+              ))}
+            </span>
           </button>
         </div>
       </div>
