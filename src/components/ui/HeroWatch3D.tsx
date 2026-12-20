@@ -51,7 +51,6 @@ export default function HeroWatch3D() {
               ),
             }}
           />
-          <p className="absolute left-5 top-4 font-mono text-[10px] tracking-[0.25em] text-chrome-500">AUTOMÁTICO · 8210</p>
         </div>
 
         {/* 2 · Reloj: sobresale del panel y proyecta sombra sobre él */}
