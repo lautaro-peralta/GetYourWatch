@@ -40,7 +40,7 @@ export default function Product() {
     <article className="mx-auto max-w-6xl px-5 pb-28 pt-28 lg:pb-0">
       <nav aria-label="Ruta" className="mb-6 flex items-center gap-2 text-sm text-chrome-500">
         <Link to="/tienda" className="flex items-center gap-1 hover:text-chrome-100">
-          <ArrowLeft className="h-4 w-4" /> Relojes
+          <ArrowLeft className="h-4 w-4" /> Tienda
         </Link>
         <span>/</span>
         <span>{p.brand}</span>

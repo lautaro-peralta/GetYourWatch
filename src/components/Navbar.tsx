@@ -6,7 +6,7 @@ import { useStore } from '../store';
 
 const LINKS = [
   { to: '/', label: 'Inicio' },
-  { to: '/tienda', label: 'Relojes' },
+  { to: '/tienda', label: 'Tienda' },
   { to: '/preguntas', label: 'Preguntas' },
 ];
 

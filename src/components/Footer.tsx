@@ -17,7 +17,7 @@ export default function Footer() {
           <p className="mt-2">Relojes originales. Rosario, Santa Fe.</p>
         </div>
         <nav className="flex items-center justify-center gap-8" aria-label="Pie de página">
-          <Link to="/tienda" className="transition-colors duration-300 hover:text-chrome-100">Relojes</Link>
+          <Link to="/tienda" className="transition-colors duration-300 hover:text-chrome-100">Tienda</Link>
           <Link to="/preguntas" className="transition-colors duration-300 hover:text-chrome-100">Preguntas frecuentes</Link>
         </nav>
         <div className="flex items-center justify-center gap-3 sm:justify-end">

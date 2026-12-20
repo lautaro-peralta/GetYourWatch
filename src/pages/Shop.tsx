@@ -35,7 +35,7 @@ export default function Shop() {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="text-xs uppercase tracking-[0.25em] text-chrome-500">Originales, con garantía</p>
-          <h1 className="mt-2 font-display text-4xl sm:text-5xl">Relojes</h1>
+          <h1 className="mt-2 font-display text-4xl sm:text-5xl">Tienda</h1>
           <p className="mt-2 text-chrome-400">Precios en dólares. Consultá por pago en pesos.</p>
         </div>
         <p className="glass rounded-full px-4 py-2 text-sm text-chrome-300">

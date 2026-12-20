@@ -29,7 +29,6 @@ export default function HeroWatch3D() {
   const bgScale = useTransform(h, k => 1 + k * 0.08);
   const watch = useLayer(px, py, h, 14);
   const watchScale = useTransform(h, k => 1 + k * 0.04);
-  const shadow = useTransform(h, k => `drop-shadow(0 ${10 + k * 24}px ${14 + k * 20}px rgba(0,0,0,${0.5 + k * 0.25}))`);
   const label = useLayer(px, py, h, 30);
   const labelY = useTransform([label.y, h] as never, ([y, k]: number[]) => y - k * 8);
   const labelShadow = useTransform(h, k => `0 ${k * 22}px ${k * 40}px -12px rgba(0,0,0,${k * 0.8})`);
@@ -60,14 +59,13 @@ export default function HeroWatch3D() {
 
         {/* 2 · Reloj, dentro del recuadro */}
         <motion.div
-          className="pointer-events-none absolute inset-x-0 bottom-16 top-5 flex items-center justify-center"
+          className="pointer-events-none absolute inset-x-0 -top-1 bottom-12 flex items-center justify-center"
           style={{ x: watch.x, y: watch.y, scale: watchScale }}
         >
           <motion.img
-            src="./img/citizen-nj0150-cut.webp"
+            src="./img/citizen-nj0150-hero.webp"
             alt="Citizen Tsuyosa NJ0150-56E, automático de acero con esfera negra"
-            className="h-full w-auto select-none [mask-image:linear-gradient(to_bottom,transparent_0%,#000_9%,#000_91%,transparent_100%)]"
-            style={{ filter: shadow }}
+            className="h-full w-auto select-none"
             draggable={false}
           />
         </motion.div>
