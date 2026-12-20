@@ -26,3 +26,14 @@ Sin esas variables el sitio arranca en modo demo, con todo guardado en el navega
 Los descuentos (nivel por antigüedad o cupón, el mejor de los dos, no se suman) y los totales se calculan en la
 base: el navegador solo manda qué relojes y qué cupón. Los niveles están repetidos en `tier_pct()` y en `TIERS`
 de `src/data/catalog.ts`: si cambian, hay que cambiar los dos.
+
+## Publicación (Cloudflare Pages)
+
+En Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, elegí el repo `GetYourWatch` y configurá:
+
+- Framework preset: **None** (o Vite). Build command: `npm run build`. Build output directory: `dist`.
+- Variables de entorno (Production y Preview): `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`, con los mismos valores que `.env.local`.
+
+Cada push a `main` publica una versión nueva. Para subir a mano: `npm run deploy` (pide iniciar sesión en Cloudflare).
+
+Después, en Supabase → Authentication → URL Configuration, poné la dirección `*.pages.dev` (o tu dominio) como *Site URL*.
