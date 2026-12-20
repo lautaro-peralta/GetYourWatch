@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ShieldCheck, MapPin, Truck, MessageCircle } from 'lucide-react';
+import { ArrowRight, ShieldCheck, MapPin, Truck } from 'lucide-react';
 import BlurText from '../components/reactbits/BlurText';
 import ShinyText from '../components/reactbits/ShinyText';
 import TiltedCard from '../components/reactbits/TiltedCard';
@@ -43,7 +43,7 @@ export default function Home() {
               Ver relojes <ArrowRight className="h-4 w-4" />
             </Link>
             <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="btn btn-glass">
-              <MessageCircle className="h-4 w-4" /> Consultanos
+              Consultanos
             </a>
             <Coupon code="WELCOME10" pct={10} onCopied={ok => notify(ok ? 'Copiado: WELCOME10' : 'Tu código: WELCOME10')} />
           </div>
