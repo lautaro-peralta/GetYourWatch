@@ -33,8 +33,8 @@ export const PRODUCTS: Product[] = [
     style: 'Diver',
     price: 525,
     featured: true,
-    image: './img/w-diver.webp',
-    photo: 'ilustrativa',
+    image: './img/seiko-sne597.webp',
+    photo: 'real',
     blurb: 'Buceo de verdad, 200 metros, y no le tenés que cambiar la pila: se carga con cualquier luz y con la carga completa anda unos 10 meses.',
     specs: [['Caja', '41 mm · acero'], ['Calibre', 'V157 solar'], ['Agua', '200 m (diver)'], ['Bisel', 'Unidireccional']],
     details: [['Diámetro', '41 mm'], ['Espesor', '11,3 mm'], ['Largo entre asas', '48,8 mm'], ['Peso', '157 g'], ['Calibre', 'Seiko V157 (solar)'], ['Precisión', '±15 s por mes'], ['Reserva con carga completa', 'Unos 10 meses'], ['Hermeticidad', '200 m, norma diver'], ['Bisel', 'Unidireccional'], ['Corona y fondo', 'A rosca'], ['Luminiscencia', 'LumiBrite en agujas, índices y bisel'], ['Antimagnético', '4.800 A/m'], ['Malla', 'Acero, cierre triple con extensión'], ['Funciones', 'Fecha']],
@@ -163,7 +163,7 @@ export const FAQS: { q: string; a: string }[] = [
 ];
 
 export const LINCE_URL = 'https://lince-automate.com.ar';
-export const WHATSAPP_URL = 'https://wa.me/5493410000000'; // TODO: número real
+export const WHATSAPP_URL = 'https://wa.me/5493416163852';
 export const INSTAGRAM_URL = 'https://instagram.com/getyourwatch.ros';
 export const EMAIL = 'getyourwatch@gmail.com';
 
