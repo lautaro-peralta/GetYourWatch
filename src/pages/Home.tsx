@@ -52,8 +52,8 @@ export default function Home() {
 
         <div className="relative mx-auto w-full max-w-md">
           <TiltedCard
-            imageSrc="./img/hero-watch.webp"
-            altText="Reloj automático de acero con esfera negra"
+            imageSrc="./img/citizen-nj0150.webp"
+            altText="Citizen Tsuyosa NJ0150-56E, automático de acero con esfera negra"
             containerHeight="460px"
             containerWidth="100%"
             imageHeight="460px"

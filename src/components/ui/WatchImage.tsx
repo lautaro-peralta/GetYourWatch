@@ -19,11 +19,6 @@ export default function WatchImage({ p, className = '' }: { p: Product; classNam
           </div>
         </div>
       )}
-      {p.photo === 'ilustrativa' && p.image && (
-        <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] text-chrome-400 backdrop-blur">
-          Imagen ilustrativa
-        </span>
-      )}
     </div>
   );
 }

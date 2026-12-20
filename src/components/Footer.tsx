@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import MetallicPaint from './reactbits/MetallicPaint';
-import { INSTAGRAM_URL, WHATSAPP_URL } from '../data/catalog';
+import { EMAIL, INSTAGRAM_URL, WHATSAPP_URL } from '../data/catalog';
 import { useStore } from '../store';
 
 export default function Footer() {
@@ -16,12 +16,13 @@ export default function Footer() {
           <p className="mt-2">Relojes originales. Rosario, Santa Fe.</p>
         </div>
         <nav className="flex flex-col gap-2" aria-label="Pie de página">
-          <Link to="/tienda" className="hover:text-chrome-100">Relojes</Link>
-          <Link to="/preguntas" className="hover:text-chrome-100">Preguntas frecuentes</Link>
+          <Link to="/tienda" className="transition-colors duration-300 hover:text-chrome-100">Relojes</Link>
+          <Link to="/preguntas" className="transition-colors duration-300 hover:text-chrome-100">Preguntas frecuentes</Link>
         </nav>
         <div className="flex flex-col gap-2">
-          <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="hover:text-chrome-100">WhatsApp</a>
-          <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="hover:text-chrome-100">Instagram</a>
+          <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="transition-colors duration-300 hover:text-chrome-100">WhatsApp</a>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="transition-colors duration-300 hover:text-chrome-100">Instagram · @getyourwatch.ros</a>
+          <a href={`mailto:${EMAIL}`} className="transition-colors duration-300 hover:text-chrome-100">{EMAIL}</a>
         </div>
       </div>
       {/* pb-28: espacio para el desenfoque fijo de abajo (80 px) y el botón de WhatsApp en el celular */}

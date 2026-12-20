@@ -1,6 +1,6 @@
 // Fichas verificadas contra las páginas oficiales de Seiko, Citizen y Casio (dic-2026).
 // Precios: los del prototipo original, a confirmar por el local.
-// `photo: 'ilustrativa'` = imagen genérica; reemplazar por fotos reales del producto antes de publicar.
+// `photo: 'real'` = foto oficial de la marca. `photo: 'ilustrativa'` = imagen genérica de otro reloj: reemplazar antes de publicar.
 
 export type Brand = string;
 export type Movement = 'Automático' | 'Solar' | 'Cuarzo';
@@ -48,8 +48,8 @@ export const PRODUCTS: Product[] = [
     style: 'Deportivo',
     price: 595,
     featured: true,
-    image: './img/w-gmt.webp',
-    photo: 'ilustrativa',
+    image: './img/citizen-nk0030.webp',
+    photo: 'real',
     blurb: 'El Tsuyosa en 37 mm y con el calibre nuevo de Citizen: si lo dejás el fin de semana en la mesa de luz, el lunes sigue en hora.',
     specs: [['Caja', '37 mm · acero'], ['Calibre', '8310 automático'], ['Reserva', '60 horas'], ['Cristal', 'Zafiro']],
     details: [['Diámetro', '37 mm'], ['Calibre', 'Citizen 8310 (automático)'], ['Reserva de marcha', '60 horas'], ['Cristal', 'Zafiro'], ['Esfera', 'Negra con efecto sol'], ['Luminiscencia', 'En agujas e índices'], ['Malla', 'Pulsera de acero']],
@@ -79,8 +79,8 @@ export const PRODUCTS: Product[] = [
     style: 'Vestir',
     price: 495,
     featured: true,
-    image: './img/w-dress.webp',
-    photo: 'ilustrativa',
+    image: './img/seiko-ssa459.webp',
+    photo: 'real',
     blurb: 'Esfera verde profunda con reserva de marcha a la vista y fondo transparente para ver el automático trabajando. Hecho en Japón.',
     specs: [['Caja', '40,5 mm · acero'], ['Calibre', '4R57 automático'], ['Reserva', '41 h con indicador'], ['Malla', 'Cuero']],
     details: [['Diámetro', '40,5 mm'], ['Espesor', '14,4 mm'], ['Calibre', 'Seiko 4R57 (automático con carga manual)'], ['Reserva de marcha', 'Unas 41 horas'], ['Rubíes', '29'], ['Funciones', 'Fecha con aguja, indicador de reserva'], ['Cristal', 'Hardlex abombado'], ['Fondo', 'Transparente, a rosca'], ['Hermeticidad', '5 bar'], ['Malla', 'Cuero vacuno'], ['Origen', 'Hecho en Japón']],
@@ -94,8 +94,8 @@ export const PRODUCTS: Product[] = [
     style: 'Deportivo',
     price: 495,
     featured: false,
-    image: './img/hero-watch.webp',
-    photo: 'ilustrativa',
+    image: './img/citizen-nj0150.webp',
+    photo: 'real',
     blurb: 'El que puso de moda a la línea: 40 mm, pulsera integrada y esfera negra con efecto sol. Para todos los días.',
     specs: [['Caja', '40 mm · acero'], ['Calibre', '8210 automático'], ['Reserva', '42 horas'], ['Agua', '50 m']],
     details: [['Diámetro', '40 mm'], ['Calibre', 'Citizen 8210 (automático)'], ['Reserva de marcha', '42 horas'], ['Segundero', 'Con detención (hacking)'], ['Cristal', 'Zafiro'], ['Hermeticidad', '50 m'], ['Esfera', 'Negra con efecto sol'], ['Fecha', 'A las 3'], ['Malla', 'Pulsera de acero integrada']],
@@ -163,7 +163,8 @@ export const FAQS: { q: string; a: string }[] = [
 ];
 
 export const WHATSAPP_URL = 'https://wa.me/5493410000000'; // TODO: número real
-export const INSTAGRAM_URL = 'https://instagram.com/getyourwatches.ros'; // TODO: usuario real
+export const INSTAGRAM_URL = 'https://instagram.com/getyourwatch.ros';
+export const EMAIL = 'getyourwatch@gmail.com';
 
 // Qué significa cada tipo de movimiento, en criollo.
 export const MOVEMENT_NOTES: Record<Movement, { t: string; d: string }> = {

@@ -17,7 +17,7 @@ export default function ProductCard({ p }: { p: Product }) {
 
   return (
     <SpotlightCard
-      className="group glass flex h-full flex-col overflow-hidden rounded-3xl p-2.5"
+      className="group glass flex h-full flex-col overflow-hidden rounded-3xl !p-0"
       spotlightColor="rgba(235, 238, 245, 0.22)"
       intensity={0.12}
       borderGlow={0.5}
@@ -25,16 +25,16 @@ export default function ProductCard({ p }: { p: Product }) {
       <div className="relative">
         <GlareHover
           width="100%"
-          borderRadius="18px"
+          borderRadius="0px"
           glareColor="#ffffff"
           glareOpacity={0.35}
           glareSize={60}
-          className="aspect-square w-full"
+          className="aspect-[4/5] w-full"
         >
           {/* Frente: la foto. Dorso: el fondo de caja con las especificaciones. */}
           <div className="h-full w-full [perspective:1200px]">
             <div
-              className="relative aspect-square w-full transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)] [transform-style:preserve-3d]"
+              className="relative aspect-[4/5] w-full transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)] [transform-style:preserve-3d]"
               style={{ transform: back ? 'rotateY(180deg)' : 'none' }}
             >
               <Link
@@ -43,10 +43,10 @@ export default function ProductCard({ p }: { p: Product }) {
                 aria-label={`Ver ficha de ${p.brand} ${p.ref}`}
                 tabIndex={back ? -1 : 0}
               >
-                <WatchImage p={p} className="aspect-square w-full rounded-[18px]" />
+                <WatchImage p={p} className="aspect-[4/5] w-full" />
               </Link>
               <div
-                className="absolute inset-0 overflow-hidden rounded-[18px] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+                className="absolute inset-0 overflow-hidden [backface-visibility:hidden] [transform:rotateY(180deg)]"
                 aria-hidden={!back}
               >
                 <CaseBack p={p} />
@@ -56,7 +56,7 @@ export default function ProductCard({ p }: { p: Product }) {
         </GlareHover>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 px-2 pb-2 pt-4">
+      <div className="flex flex-1 flex-col gap-2 px-3.5 pb-3.5 pt-3">
         <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-chrome-500">
           <span>{p.brand}</span>
           <span>{p.movement}</span>
@@ -91,7 +91,7 @@ export default function ProductCard({ p }: { p: Product }) {
             </span>
           </button>
         </div>
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+        <div className="mt-auto flex items-end justify-between gap-2 pt-1">
           <div>
             {pct > 0 && <p className="text-xs text-chrome-500 line-through">{usd(list)}</p>}
             <p className="whitespace-nowrap font-display text-xl text-chrome-100 tabular-nums">{usd(final)}</p>

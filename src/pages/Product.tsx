@@ -52,11 +52,6 @@ export default function Product() {
           <GlareHover width="100%" borderRadius="28px" glareOpacity={0.3} glareSize={70} className="glass w-full p-2">
             <Zoom p={p} />
           </GlareHover>
-          {p.photo === 'ilustrativa' && (
-            <p className="mt-3 text-xs text-chrome-500">
-              La foto es ilustrativa. Antes de comprar te mandamos fotos y video del reloj que te vas a llevar.
-            </p>
-          )}
         </div>
 
         <div>
