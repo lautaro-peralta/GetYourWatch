@@ -33,10 +33,6 @@ export default function HeroWatch3D() {
   const label = useLayer(px, py, h, 30);
   const labelY = useTransform([label.y, h] as never, ([y, k]: number[]) => y - k * 8);
   const labelShadow = useTransform(h, k => `0 ${k * 22}px ${k * 40}px -12px rgba(0,0,0,${k * 0.8})`);
-  const glare = useTransform(
-    [px, py, h] as never,
-    ([x, y, k]: number[]) => `radial-gradient(45% 40% at ${50 + x * 80}% ${40 + y * 80}%, rgba(255,255,255,${0.12 * k}), transparent 70%)`
-  );
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     if (reduce || e.pointerType !== 'mouse' || !ref.current) return;
@@ -60,8 +56,6 @@ export default function HeroWatch3D() {
         {/* 1 · Fondo */}
         <motion.div className="absolute -inset-6" style={{ x: bg.x, y: bg.y, scale: bgScale }}>
           <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_45%,#2a2a30_0%,#121215_55%,#060608_100%)]" />
-          <div className="absolute left-1/2 top-[46%] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10" />
-          <div className="absolute left-1/2 top-[46%] h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/5" />
         </motion.div>
 
         {/* 2 · Reloj, dentro del recuadro */}
@@ -77,9 +71,6 @@ export default function HeroWatch3D() {
             draggable={false}
           />
         </motion.div>
-
-        {/* brillo que sigue al mouse */}
-        <motion.div className="pointer-events-none absolute inset-0" style={{ background: glare }} />
 
         {/* 3 · Cartel con el nombre */}
         <motion.div

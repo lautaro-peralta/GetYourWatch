@@ -162,7 +162,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
 ];
 
-export const LINCE_URL = 'https://linceautomate.com'; // TODO: confirmar la dirección de Lince-Automate
+export const LINCE_URL = 'https://lince-automate.com.ar';
 export const WHATSAPP_URL = 'https://wa.me/5493410000000'; // TODO: número real
 export const INSTAGRAM_URL = 'https://instagram.com/getyourwatch.ros';
 export const EMAIL = 'getyourwatch@gmail.com';
