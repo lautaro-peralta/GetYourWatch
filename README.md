@@ -11,12 +11,14 @@ npm run dev
 - `src/data/catalog.ts` — productos (fichas verificadas con las webs oficiales), niveles, FAQ, links de WhatsApp/Instagram.
 - `src/store.tsx` — carrito, sesión, cupones y destacados (localStorage, solo demo).
 - `src/components/reactbits/` — componentes de React Bits (licencia MIT + Commons Clause, ver `LICENSE-reactbits.md`).
+- `src/fx/` — los efectos en vivo: rayos, metal y cromo. Los shaders son de React Bits, con la misma licencia.
 - `src/pages/` — Inicio, Relojes, Preguntas, Panel.
 
 ## Velocidad
 - `npm run build` termina en `scripts/prerender.mjs`: deja el Inicio dibujado en `index.html`, con el CSS en línea. Lo que se renderiza en el Inicio tiene que dar lo mismo en Node y en el navegador (nada de `window` o `localStorage` durante el render).
 - Foto o tipografía nueva: correr `python3 scripts/optimize-assets.py`, commitear el resultado y sumar la foto a `src/lib/images.ts`. Sin eso se sirve la original.
-- Los efectos (rayos, íconos metálicos, cromo) son imágenes en `public/img/fx`, capturadas de los componentes WebGL de React Bits que había hasta el commit `9d5b47c`. Lo que se anima es solo `transform` u `opacity`.
+- Los efectos los dibuja un Worker (`src/fx/worker.ts`), fuera del hilo de la página: solo los que se ven, a 20 o 30 cuadros por segundo, y con menos resolución si el equipo no llega. Las imágenes de `public/img/fx` son su primer cuadro: se ven al instante y quedan fijas si no hay WebGL, si el equipo no puede o si la persona pidió menos movimiento. Si cambia un shader o un valor de `src/fx/specs.ts`, hay que volver a capturarlas.
+- Los desenfoques grandes van solo con placa de video (`fx-gpu` en `<html>`, lo pone `src/fx/stage.ts`). Todo lo demás se anima con `transform` u `opacity`.
 - `supabase-js` se baja solo si hay sesión o se abre la cuenta o el carrito.
 
 ## Antes de publicar

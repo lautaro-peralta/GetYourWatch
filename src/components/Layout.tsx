@@ -3,9 +3,12 @@ import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { onIdle } from '../lib/idle';
-import { useHydrated } from '../lib/use-hydrated';
+import { RAYS } from '../fx/specs';
+import { setCalm } from '../fx/stage';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import Fx from './ui/Fx';
+import HoverChrome from './ui/HoverChrome';
 import WhatsAppButton from './ui/WhatsAppButton';
 import { useStore } from '../store';
 
@@ -17,7 +20,6 @@ const AccountModal = lazy(loadAccount);
 export default function Layout() {
   const { pathname } = useLocation();
   const { toast, cartOpen, accountOpen, recovering, linkError } = useStore();
-  const hydrated = useHydrated();
   // La primera página ya viene pintada: ni fundido ni salto de scroll.
   const [seen, setSeen] = useState(pathname);
   const [moved, setMoved] = useState(false);
@@ -36,9 +38,14 @@ export default function Layout() {
   if ((accountOpen || recovering || linkError) && !used.account) setUsed({ ...used, account: true });
   useEffect(() => onIdle(() => void Promise.all([loadCart(), loadAccount()]).catch(() => {})), []);
 
+  // Con el carrito o la cuenta abiertos nada se mueve detrás.
+  const calm = cartOpen || accountOpen;
+  useEffect(() => setCalm(calm), [calm]);
+
   return (
     <>
-      <div className={`fx-bg ${hydrated ? 'is-on' : ''}`} aria-hidden="true" />
+      <Fx spec={RAYS} now className="fx-bg" />
+      <HoverChrome />
 
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-black">
         Ir al contenido
@@ -55,7 +62,10 @@ export default function Layout() {
         </m.div>
       </main>
       <Footer />
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 hidden h-20 bg-gradient-to-t from-[#050507] to-transparent lg:block" aria-hidden="true" />
+      <div className="edge-blur max-lg:hidden" aria-hidden="true">
+        <i />
+        <i />
+      </div>
       <WhatsAppButton />
       <Suspense fallback={null}>{used.cart && <CartDrawer />}</Suspense>
       <Suspense fallback={null}>{used.account && <AccountModal />}</Suspense>
@@ -64,7 +74,7 @@ export default function Layout() {
         {toast && (
           <m.div
             role="status"
-            className="glass glass-solid fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full px-5 py-2.5 text-sm"
+            className="glass glass-blur fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full px-5 py-2.5 text-sm"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import MetalImage from './ui/MetalImage';
+import Metal from './ui/Metal';
 import { EMAIL, INSTAGRAM_URL, LINCE_URL, WHATSAPP_URL } from '../data/catalog';
 import { InstagramIcon, MailIcon, WhatsAppIcon } from './ui/SocialIcons';
 
@@ -7,7 +7,7 @@ export default function Footer() {
   return (
     <footer className="relative z-10 mt-32 border-t border-white/10">
       <div className="mx-auto grid h-40 max-w-6xl place-items-center sm:h-56" aria-hidden="true">
-        <MetalImage name="gyw" width={799} height={250} className="w-[270px] sm:w-[400px]" />
+        <Metal name="gyw" width={808} height={258} className="aspect-[808/258] w-[273px] sm:w-[404px]" />
       </div>
       <div className="mx-auto grid max-w-6xl items-center gap-8 px-6 pb-12 text-center text-sm text-chrome-400 sm:grid-cols-3 sm:text-left">
         <div>

@@ -146,7 +146,7 @@ export default function Product() {
       </section>
 
       {/* Barra fija en mobile para no perder el botón de compra */}
-      <div className="glass fixed inset-x-3 bottom-3 z-40 !bg-carbon-900/90 flex items-center justify-between gap-3 rounded-full py-2 pl-5 pr-2 lg:hidden">
+      <div className="glass glass-blur fixed inset-x-3 bottom-3 z-40 !bg-carbon-900/90 flex items-center justify-between gap-3 rounded-full py-2 pl-5 pr-2 lg:hidden">
         <div className="min-w-0">
           <p className="truncate text-xs text-chrome-400">{p.brand} {p.ref}</p>
           <p className="font-display tabular-nums">{usd(final)}</p>

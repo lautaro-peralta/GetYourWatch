@@ -80,9 +80,10 @@ export default function HeroWatch3D() {
 
         {/* 3 · Cartel con el nombre */}
         <m.div
-          className="glass glass-solid absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl px-4 py-3"
+          className="glass glass-lit absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl px-4 py-3"
           style={{ x: label.x, y: labelY, willChange: 'transform' }}
         >
+          <m.span className="absolute inset-0 -z-10 rounded-[inherit] shadow-[0_22px_40px_-12px_rgba(0,0,0,0.8)]" style={{ opacity: h }} aria-hidden="true" />
           <div>
             <p className="text-[10px] uppercase tracking-[0.2em] text-chrome-400">En vidriera</p>
             <p className="font-display text-chrome-100">Citizen Tsuyosa</p>

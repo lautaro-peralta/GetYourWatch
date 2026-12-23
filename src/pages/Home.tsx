@@ -2,10 +2,12 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, MapPin } from 'lucide-react';
 import ShinyText from '../components/ui/ShinyText';
 import HeroWatch3D from '../components/ui/HeroWatch3D';
-import MetalImage from '../components/ui/MetalImage';
+import Fx from '../components/ui/Fx';
+import Metal from '../components/ui/Metal';
 import ProductCard from '../components/ui/ProductCard';
 import Coupon from '../components/ui/Coupon';
 import { TIERS, WHATSAPP_URL } from '../data/catalog';
+import { CHROME } from '../fx/specs';
 import { useStore } from '../store';
 
 export default function Home() {
@@ -53,15 +55,15 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-5">
         <div className="glass grid rounded-[2rem] sm:grid-cols-3">
           {[
-            { icon: 'shield', t: 'Con caja y papeles', d: 'Cada reloj sale con su caja, manual y garantía de la marca. Te mostramos el número de serie antes de pagar.' },
-            { icon: 'pin', t: 'Lo ves antes', d: 'Coordinamos en Rosario, te lo probás y te ajustamos la malla en el momento.' },
-            { icon: 'truck', t: 'Envío con seguro', d: '24 a 48 hs en Rosario y alrededores. Al resto del país, asegurado por el valor total.' },
+            { icon: 'shield' as const, t: 'Con caja y papeles', d: 'Cada reloj sale con su caja, manual y garantía de la marca. Te mostramos el número de serie antes de pagar.' },
+            { icon: 'pin' as const, t: 'Lo ves antes', d: 'Coordinamos en Rosario, te lo probás y te ajustamos la malla en el momento.' },
+            { icon: 'truck' as const, t: 'Envío con seguro', d: '24 a 48 hs en Rosario y alrededores. Al resto del país, asegurado por el valor total.' },
           ].map(({ icon, t, d }, i) => (
             <div
               key={t}
               className="flex flex-col items-center px-8 py-10 text-center [&+&]:border-t [&+&]:border-white/10 sm:[&+&]:border-l sm:[&+&]:border-t-0"
             >
-              <MetalImage name={icon} width={192} height={192} delay={i * 0.2} className="h-24 w-24" />
+              <Metal name={icon} width={192} height={192} delay={i * 0.2} className="h-24 w-24" />
               <h3 className="mt-5 font-display text-xl text-chrome-100">{t}</h3>
               <p className="mt-2 max-w-xs text-sm leading-relaxed text-chrome-400">{d}</p>
             </div>
@@ -116,9 +118,9 @@ export default function Home() {
 
       {/* CTA CROMADO */}
       <section className="relative mx-auto mt-28 max-w-6xl overflow-hidden rounded-[2rem] px-5" style={{ height: 380 }}>
-        <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
-          <img src="./img/fx/chrome.webp" alt="" width={1152} height={380} loading="lazy" decoding="async" className="fx-drift h-full w-full object-cover" />
-        </div>
+        <Fx spec={CHROME} className="absolute inset-0 overflow-hidden rounded-[2rem]">
+          {live => <img src="./img/fx/chrome.webp" alt="" width={1152} height={380} loading="lazy" decoding="async" className={`h-full w-full object-cover ${live === false ? 'fx-drift' : ''}`} />}
+        </Fx>
         <div className="pointer-events-none relative grid h-full place-items-center">
           <div className="glass glass-frost pointer-events-auto max-w-lg rounded-3xl p-8 text-center">
             <h2 className="font-display text-3xl">¿No sabés cuál elegir?</h2>

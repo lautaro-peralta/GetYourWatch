@@ -97,7 +97,7 @@ export default function AccountModal() {
     <AnimatePresence>
       {accountOpen && (
         <m.div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4"
+          className="veil fixed inset-0 z-50 grid place-items-center p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -108,7 +108,7 @@ export default function AccountModal() {
             aria-modal="true"
             aria-label="Tu cuenta"
             onClick={e => e.stopPropagation()}
-            className="glass glass-solid w-full max-w-md rounded-3xl p-6"
+            className="glass glass-panel w-full max-w-md rounded-3xl p-6"
             initial={{ y: 24, scale: 0.97 }}
             animate={{ y: 0, scale: 1 }}
             exit={{ y: 24, scale: 0.97 }}

@@ -85,7 +85,7 @@ export default function CartDrawer() {
       {cartOpen && (
         <>
           <m.div
-            className="fixed inset-0 z-50 bg-black/70"
+            className="veil fixed inset-0 z-50"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -94,7 +94,7 @@ export default function CartDrawer() {
           <m.aside
             role="dialog"
             aria-label="Carrito"
-            className="glass glass-solid fixed inset-y-2 right-2 z-50 flex w-[min(420px,calc(100%-1rem))] flex-col rounded-3xl p-5"
+            className="glass glass-panel fixed inset-y-2 right-2 z-50 flex w-[min(420px,calc(100%-1rem))] flex-col rounded-3xl p-5"
             initial={{ x: '110%' }}
             animate={{ x: 0 }}
             exit={{ x: '110%' }}
