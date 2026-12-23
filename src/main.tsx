@@ -1,15 +1,33 @@
-import { startTransition, StrictMode } from 'react';
+import { startTransition, StrictMode, useEffect } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import './fonts.css';
 import './index.css';
 import App, { preloadRoute } from './App';
 
+declare global {
+  interface Window {
+    /** Lo define el arranque de scripts/prerender.mjs: último botón tocado antes de hidratar. */
+    __tap?: { (e: MouseEvent): void; on?: HTMLElement | null };
+  }
+}
+
 const root = document.getElementById('root')!;
+function Ready() {
+  useEffect(() => {
+    const button = window.__tap?.on;
+    if (!button) return;
+    window.__tap!.on = null;
+    button.click();
+  }, []);
+  return null;
+}
+
 const app = (
   <StrictMode>
     <HashRouter>
       <App />
+      <Ready />
     </HashRouter>
   </StrictMode>
 );
@@ -17,6 +35,8 @@ const app = (
 /* El build deja el Inicio ya dibujado en index.html (scripts/prerender.mjs).
    En el Inicio React toma ese HTML; en otra ruta (#/...) se descarta. */
 const start = () => {
+  // Desde acá los toques los atiende React.
+  if (window.__tap) document.removeEventListener('click', window.__tap, true);
   if (root.firstElementChild && /^#?\/?$/.test(location.hash)) {
     // Como transición, React hidrata por partes y no traba el scroll ni los toques.
     return startTransition(() => void hydrateRoot(root, app));
