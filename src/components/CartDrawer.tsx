@@ -84,6 +84,7 @@ export default function CartDrawer() {
     <AnimatePresence>
       {cartOpen && (
         <>
+          <m.div className="haze fixed inset-0 z-50" exit={{ opacity: 0 }} transition={{ duration: 0.15 }} />
           <m.div
             className="veil fixed inset-0 z-50"
             initial={{ opacity: 0 }}

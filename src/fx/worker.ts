@@ -6,7 +6,7 @@ import { create, forget, type Effect, type Spec } from './effects';
    - un cuadro a la vez: hasta que no termina el anterior no se le pide otro, así nunca se le junta trabajo;
    - lo lento (casi todo) va a 30 por segundo y todo en el mismo cuadro: la pantalla se rearma una vez, no
      una por efecto. Solo lo que responde al mouse va a la par de la pantalla;
-   - si los cuadros llegan tarde de seguido, baja un escalón (EASE). */
+   - si los cuadros llegan tarde de seguido, baja un escalón (EASE); cuando afloja, vuelve a subir. */
 
 export type ToWorker =
   | { do: 'add'; id: number; spec: Spec; canvas: OffscreenCanvas; w: number; h: number; card?: number[] }
@@ -43,8 +43,12 @@ const gpu = !/swiftshader|llvmpipe|software|basic render/i.test(shared?.getParam
 
 /** Escalones de resolución. En el segundo, la página además cambia los desenfoques por fondos lisos. */
 const EASE = [1, 0.8, 0.65, 0.5];
-let ease = gpu ? 0 : 2;
+const BEST = gpu ? 0 : 2;
+let ease = BEST;
 let strain = 0;
+/** Subidas que quedan: al cargar todo compite, y ese apuro no tiene que durar toda la visita. */
+let retries = 2;
+let since = 0;
 
 let running = true;
 let frame = 0;
@@ -78,16 +82,22 @@ function done(now: number) {
   });
   if (pending.length) return false;
   strain += ((late > 28 ? 1 : 0) - strain) * 0.06;
-  if (strain > 0.5) relax(late);
+  if (strain > 0.5) {
+    if (ease < EASE.length - 1) shift(ease + 1, now);
+    // Si ni en el último escalón alcanza, quedan las imágenes fijas.
+    else if (late > 100) items.forEach(stop);
+  } else if (ease > BEST && retries && strain < 0.02 && now - since > 8000) {
+    retries--;
+    shift(ease - 1, now);
+  }
   return true;
 }
 
-/** Baja un escalón. Si ni en el último alcanza, quedan las imágenes fijas. */
-function relax(late: number) {
+function shift(to: number, now: number) {
+  if ((ease < 2) !== (to < 2)) scope.postMessage({ glass: to < 2 });
+  ease = to;
   strain = 0;
-  if (ease < EASE.length - 1) {
-    if (++ease === 2) scope.postMessage({ glass: false });
-  } else if (late > 100) items.forEach(stop);
+  since = now;
 }
 
 function stop(it: Item) {

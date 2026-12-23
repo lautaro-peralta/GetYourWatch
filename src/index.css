@@ -66,7 +66,10 @@ body {
 }
 html:not(.fx-gpu) .glass-panel { background: linear-gradient(180deg, #19191e, #0d0d11); }
 .veil { background: rgba(0, 0, 0, 0.7); }
-.fx-gpu .veil { background: rgba(0, 0, 0, 0.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.fx-gpu .veil { background: rgba(0, 0, 0, 0.6); }
+/* El desenfoque de toda la pantalla llega cuando el cartel ya entró: a la vez, el cartel entraba a los saltos. */
+.fx-gpu .haze { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: haze 180ms 300ms ease-out backwards; }
+@keyframes haze { from { opacity: 0; visibility: hidden; } }
 /* Cartel sobre el reloj del hero: detrás solo asoma el final de la malla, que desenfocada es una mancha
    de luz. Va dibujada, y mover la tarjeta no recalcula nada. */
 .glass-lit { background: radial-gradient(34% 130% at 50% 0, rgba(255, 255, 255, 0.04), transparent), linear-gradient(180deg, #141419, #0a0a0c); }
@@ -74,12 +77,12 @@ html:not(.fx-gpu) .glass-panel { background: linear-gradient(180deg, #19191e, #0
    con la imagen fija alcanza una copia ya desenfocada. */
 :not(.is-live) + div > .glass-frost { background: linear-gradient(180deg, rgba(28, 28, 34, 0.6), rgba(12, 12, 16, 0.55)), url(/img/fx/chrome-frost.webp) center / cover; }
 
-/* Desenfoque gradual al pie de la pantalla: la segunda franja suma sobre la primera (4 y 16 px). Sin
-   placa de video, un degradé al color del fondo. */
+/* Desenfoque gradual al pie de la pantalla: una franja suave arriba y una fuerte abajo, que se funden
+   donde se cruzan. Sin placa de video, un degradé al color del fondo. */
 .edge-blur { position: fixed; z-index: 30; inset: auto 0 0; height: 5rem; pointer-events: none; }
 html:not(.fx-gpu) .edge-blur { background: linear-gradient(to top, #050507, transparent); }
 .fx-gpu .edge-blur > i { position: absolute; inset: auto 0 0; -webkit-mask-image: linear-gradient(to top, #000 var(--solid), transparent); mask-image: linear-gradient(to top, #000 var(--solid), transparent); }
-.fx-gpu .edge-blur > :nth-child(1) { --solid: 60%; height: 4.125rem; -webkit-backdrop-filter: blur(4.5px); backdrop-filter: blur(4.5px); }
+.fx-gpu .edge-blur > :nth-child(1) { --solid: 48%; height: 3.1875rem; bottom: 0.9375rem; -webkit-backdrop-filter: blur(4.5px); backdrop-filter: blur(4.5px); }
 .fx-gpu .edge-blur > :nth-child(2) { --solid: 38%; height: 2.5rem; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 
 /* Efectos en vivo (src/fx): los dibuja un Worker en el lienzo; lo demás es su primer cuadro como imagen
@@ -90,14 +93,16 @@ html:not(.fx-gpu) .edge-blur { background: linear-gradient(to top, #050507, tran
 /* Más abajo la luz no llega: el lienzo termina antes del desenfoque del pie, que así no se recalcula. */
 .fx-bg > canvas { height: 88%; }
 
-/* Fondo: penumbra, rayos y grano. 100lvh: no cambia de alto cuando el celular esconde su barra. */
+/* Grano: va pintado en el contenido y no en una capa propia, que se sumaría a cada cuadro. */
+#root { min-height: 100vh; background: url(data:image/webp;base64,UklGRjgFAABXRUJQVlA4TCsFAAAvP8APELXATSRJkOS/1e/HkS9NakVruRChoG0bFqt/iz//zb/+8S+hkIOB6QwgkgFEH/y9Un+i/k4g7Lg4jBKFmroLIroC+eEUcyJClnRP13kJaTQ15HDekzvkm/DeEthFJqNOGnofcteRwHxQtOfFEnUKuDAvdo7Ea+QaV3hD6MxO/fJcF9XZWXvnrI7o8dUh1mtaHop0b9wQxzGhDj4PN3nJw+vhu4UubhfYeEeWDE6iZONdFBR4EfC6ww72tWF8+4YABguMroDrgmByEPZNPjL2JXXcuimMb4GRxRcDYqAJEc6g4HJwhSFJHgtmg9OK0JQIgUOIcwkI0QASXcSIxomxw8FdbN5qFAIiKzhz12VBcU+6XlToBxAz1ldfu9BAnsPOvlnuUPLovuPNmlc77eC9uPk0HN8OuhqrveXtYDuKA39hh1wvzvw44Hrwxdiirg54sLB9h14H7JjJnYyC9VbRjjM9vgPjygOiGusjivUBgOy+lxwEggbxhsKxravQ5dFhtxilGZEW4iYW7gvb4SInyayAZKw2dygnCL8LyJsg1ZrpLuoijUiGQB7tAnxeWyB1CV1AANDpbiBcX0rlMRPCWWCDj4jIGcGcIRMa5pCYcKEjSd2dmDGu7u4F4AZQGSAJ9+isSTodgt8bYDrtcVNPFkhz+7qEyPyDu+/ZcZ+wJs14jlLjPcLv9LivyN6OtR5EYj2KqbK7PFZe87vRa9GDMPQ7mQdWa970qjrLyMMBQjzheSFv0NX1UXj5wWZ93mHDApHnwb6vQ7hJd097mUPAb03SutXaqGPlgphcFN2IQEoEbOdht9CFDtZhEYQZOdlHwLUMAo4nQLz4AjBpzgD3DQTTRxFKc4L7dkEmWUFEzgeQDwJFHjeY8W5olgLljhtA8yP9lfmd69FAu9TocwTXCe8ieKBYY807eXC4DyJvjoq7G+fsvsCn5PUOFPz4ADlSg7v1c18oe9HtmW9cKc4TrBrlXleTjUr0q4Q7rte+4N6479FwYKZ6qadcEykunr+uweEueiujV73DQHFSOXY9OaYkkL0jaH2lHGBCjSftXgZ8P5WJPC1oB0XA1/mKYZCA69BB7N6RwQUUMBkXVOYNrBxdRDggDkqWgD1Q6LpQQCEiEIUobRfE1S67CPScs7hIhVyXNtXc0b7fF+WgrlueRgCQB9ADrkHjvNentDruSWmd5VgjBuS9wb6vZT0CJqvtQw7lZCmdwvlpdsnecUbj8qScKMeFLoyS+vajrfdzvxA5v4hVGq8OIX6V7ufFocd/D9edSJ8tq7ohfoX7Tm1+eSnUVlI+8eqSR35enHnwrd9L22iw17USlAG9I8InCTm8YkSW5g4ICCgCu52relw4gdiXUujrI8l38yHIrQvqwgIQbhFK4QMAAyvKzJnguAqgDuKozhbWU3SCO1gS8A4C8psoDTTCd+e4jDW5IWjurgj14MbcXUw3kAWc2eMH3Y5+SXmf7s6lGz+kxkcnWRcdQpufmCJwcxStWHvdu+AVvmfr+JDxk9XZFMEAAeF92Ou+ezwYB6MO9c3M24z4FjdKktsJsDhMrgjPMyQhtruluxV2krvJbK8xJSou71YMuzWYPKl5MkJD8h3TBLKLoe+KQG6ct+91J4gjuwwg503AkoHWFUDT9zGQgwwwJHKA4QAAJ0FhCqCMKwAZABUZ+oCOKDR3sAq0372CKxjmAoJIv32tE8ubEsemifVZAH77uNJvmhaMyAW5bVMcd5+3ZkCK2sUhdfXDkxIA); }
+
+/* Fondo: penumbra y rayos. 100lvh: no cambia de alto cuando el celular esconde su barra. */
 .fx-bg {
   position: fixed; z-index: -10; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none;
   background: radial-gradient(60% 45% at 70% 10%, rgba(220, 224, 232, 0.07), transparent 70%), #050507;
 }
 .fx-bg.is-still::before { content: ''; position: absolute; inset: 0; background: url(/img/fx/rays.webp) top / 100% 100% no-repeat; animation: fade-in 700ms ease backwards; }
 @media (max-aspect-ratio: 1) { .fx-bg.is-still::before { background-image: url(/img/fx/rays-m.webp); } }
-.fx-bg.is-live::after, .fx-bg.is-still::after { content: ''; position: absolute; inset: 0; background: url(/img/fx/grain.webp); }
 @keyframes fade-in { from { opacity: 0; } }
 
 /* Respaldos: lo que se mueve cuando queda la imagen fija es solo transform. */
