@@ -6,10 +6,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
 
-# Los archivos de /assets llevan un hash en el nombre: si cambian, cambia la dirección.
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
-
 # Las fotos conservan el nombre: un día sin preguntar y después se revalidan en segundo plano.
 /img/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+# La caché larga de /assets la agrega scripts/prerender.mjs.

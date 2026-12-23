@@ -51,5 +51,13 @@ writeFileSync(new URL('index.html', dist), html);
 
 // La CSP solo admite ese script en línea, por su hash.
 const hash = createHash('sha256').update(boot).digest('base64');
-writeFileSync(new URL('_headers', dist), swap(read('_headers'), "script-src 'self'", `script-src 'self' 'sha256-${hash}'`));
+const headers = swap(read('_headers'), "script-src 'self'", `script-src 'self' 'sha256-${hash}'`);
+
+// Los archivos de /assets llevan un hash en el nombre, así que se guardan un año. Va uno por uno y
+// no con /assets/*: esa regla también alcanzaría a un archivo inexistente, y como ahí se responde
+// el Inicio, el navegador guardaría un año ese HTML en lugar del .js.
+const files = readdirSync(new URL('assets/', dist));
+must(files.length < 90, 'demasiados archivos en /assets (Cloudflare admite 100 reglas en _headers)');
+const cache = files.map(f => `/assets/${f}\n  Cache-Control: public, max-age=31536000, immutable`).join('\n');
+writeFileSync(new URL('_headers', dist), `${headers.trimEnd()}\n\n${cache}\n`);
 console.log(`prerender: index.html ${(html.length / 1024).toFixed(1)} kB (CSS ${(css.length / 1024).toFixed(1)} kB, Inicio ${(body.length / 1024).toFixed(1)} kB)`);
