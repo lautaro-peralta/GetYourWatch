@@ -13,3 +13,25 @@ export const supabase = url && key
   : null;
 
 export const hasBackend = supabase !== null;
+
+// El link de "olvidé mi contraseña" vuelve al sitio con una sesión de recuperación.
+// Se escucha acá, apenas se crea el cliente, para no perder el aviso si llega antes
+// de que React se monte.
+let recoveryPending = false;
+const recoveryListeners = new Set<() => void>();
+supabase?.auth.onAuthStateChange(event => {
+  if (event === 'PASSWORD_RECOVERY') {
+    recoveryPending = true;
+    recoveryListeners.forEach(fn => fn());
+  }
+});
+export const isRecoveryPending = () => recoveryPending;
+export const clearRecovery = () => {
+  recoveryPending = false;
+};
+export const onRecovery = (fn: () => void) => {
+  recoveryListeners.add(fn);
+  return () => {
+    recoveryListeners.delete(fn);
+  };
+};

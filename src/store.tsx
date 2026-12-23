@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { PRODUCTS, tierFor, type Product } from './data/catalog';
-import { hasBackend, supabase } from './lib/supabase';
+import { clearRecovery, hasBackend, isRecoveryPending, onRecovery, supabase } from './lib/supabase';
 
 /* Estado de la tienda. Con Supabase configurado (ver src/lib/supabase.ts) las
    cuentas, el catálogo, los cupones y los pedidos viven en la base y los
@@ -52,6 +52,11 @@ interface Backend {
   login: (email: string, password: string, captchaToken?: string) => Promise<AuthResult>;
   register: (name: string, email: string, password: string, captchaToken?: string) => Promise<AuthResult>;
   logout: () => Promise<void>;
+  /* Olvidé mi contraseña: mail con link y, al volver, elegir una nueva */
+  sendReset: (email: string, captchaToken?: string) => Promise<AuthResult>;
+  recovering: boolean;
+  updatePassword: (password: string) => Promise<AuthResult>;
+  endRecovery: () => void;
   customers: User[];
   loadCustomers: () => void;
   setUserMonths: (id: string, months: number) => void;
@@ -139,6 +144,8 @@ const AUTH_ERRORS: [RegExp, string][] = [
   [/email.*invalid|invalid.*email/i, 'Ese mail no parece válido. Revisalo.'],
   [/sending.*email|confirmation email/i, 'No pudimos mandarte el mail de confirmación. Probá en un rato o escribinos por WhatsApp.'],
   [/captcha/i, 'No pudimos comprobar que no seas un bot. Esperá un segundo y probá de nuevo.'],
+  [/different from the old/i, 'La contraseña nueva tiene que ser distinta de la anterior.'],
+  [/session missing|session.*expired|invalid.*(code|flow)/i, 'El link venció o ya se usó. Pedí uno nuevo.'],
   [/password/i, 'La contraseña tiene que tener al menos 8 caracteres.'],
   [/rate limit|too many/i, 'Demasiados intentos. Probá de nuevo en unos minutos.'],
   [/fetch|network/i, 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.'],
@@ -149,6 +156,8 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
   const sb = supabase!;
   const [products, setProducts] = useState<Product[]>(PRODUCTS);
   const [uid, setUid] = useState<string | null>(null);
+  const [recovering, setRecovering] = useState(isRecoveryPending);
+  useEffect(() => onRecovery(() => setRecovering(true)), []);
   const [user, setUser] = useState<User | null>(null);
   const [customers, setCustomers] = useState<User[]>([]);
   const [promos, setPromos] = useState<Promo[]>([]);
@@ -217,6 +226,25 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
     },
     logout: async () => {
       await sb.auth.signOut();
+    },
+    sendReset: async (email, captchaToken) => {
+      const { error } = await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+        redirectTo: location.origin + location.pathname,
+        captchaToken,
+      });
+      if (error) return { error: authError(error.message) };
+      // Mismo mensaje exista o no la cuenta, para no revelar qué mails están registrados.
+      return { info: 'Si hay una cuenta con ese mail, te llega un link para elegir una contraseña nueva. Abrilo en este mismo navegador.' };
+    },
+    recovering,
+    updatePassword: async password => {
+      if (password.length < 8) return { error: 'La contraseña tiene que tener al menos 8 caracteres.' };
+      const { error } = await sb.auth.updateUser({ password });
+      return error ? { error: authError(error.message) } : {};
+    },
+    endRecovery: () => {
+      clearRecovery();
+      setRecovering(false);
     },
     customers,
     loadCustomers: async () => {
@@ -358,6 +386,10 @@ function useDemoBackend(): Backend {
       return {};
     },
     logout: async () => setSession(null),
+    sendReset: async () => ({ info: 'En la demo no se mandan mails. Usá las cuentas de prueba (clave demo1234).' }),
+    recovering: false,
+    updatePassword: async () => ({}),
+    endRecovery: () => {},
     customers: users.map(toUser),
     loadCustomers: () => {},
     setUserMonths: (id, months) =>

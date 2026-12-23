@@ -7,8 +7,12 @@ import { tierFor, TIERS } from '../data/catalog';
 import Turnstile, { TURNSTILE_SITE_KEY, type TurnstileHandle } from './Turnstile';
 
 export default function AccountModal() {
-  const { accountOpen, setAccountOpen, user, login, register, logout, backend } = useStore();
+  const {
+    accountOpen, setAccountOpen, user, login, register, logout, backend, notify,
+    sendReset, recovering, updatePassword, endRecovery,
+  } = useStore();
   const [tab, setTab] = useState<'in' | 'up'>('in');
+  const [forgot, setForgot] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -16,10 +20,17 @@ export default function AccountModal() {
   const captchaRef = useRef<TurnstileHandle>(null);
   const navigate = useNavigate();
 
+  // Al volver desde el link del mail, se abre directo en "Contraseña nueva".
+  useEffect(() => {
+    if (recovering) setAccountOpen(true);
+  }, [recovering, setAccountOpen]);
+
   const close = () => {
     setAccountOpen(false);
     setError(null);
     setInfo(null);
+    setForgot(false);
+    if (recovering) endRecovery();
   };
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -27,6 +38,20 @@ export default function AccountModal() {
     if (busy) return;
     const f = new FormData(e.currentTarget);
     setInfo(null);
+
+    if (recovering) {
+      const password = String(f.get('password'));
+      if (password !== String(f.get('password2'))) return setError('Las contraseñas no coinciden.');
+      setBusy(true);
+      setError(null);
+      const r = await updatePassword(password);
+      setBusy(false);
+      if (r.error) return setError(r.error);
+      endRecovery();
+      notify('Listo: tu contraseña quedó cambiada');
+      return;
+    }
+
     if (backend && TURNSTILE_SITE_KEY && !captcha) {
       setError('Estamos comprobando que no seas un bot. Si aparece un recuadro, marcalo y volvé a intentar.');
       return;
@@ -34,17 +59,28 @@ export default function AccountModal() {
     setBusy(true);
     setError(null);
     const token = captcha ?? undefined;
-    const r =
-      tab === 'in'
-        ? await login(String(f.get('email')), String(f.get('password')), token)
-        : await register(String(f.get('name')), String(f.get('email')), String(f.get('password')), token);
+    const email = String(f.get('email'));
+    const r = forgot
+      ? await sendReset(email, token)
+      : tab === 'in'
+        ? await login(email, String(f.get('password')), token)
+        : await register(String(f.get('name')), email, String(f.get('password')), token);
     captchaRef.current?.reset();
     setBusy(false);
     setError(r.error ?? null);
     setInfo(r.info ?? null);
   };
 
+  const toggleForgot = (v: boolean) => {
+    setForgot(v);
+    setError(null);
+    setInfo(null);
+  };
+
   const quick = async (email: string) => setError((await login(email, 'demo1234')).error ?? null);
+
+  const view = recovering ? 'recover' : user ? 'profile' : 'auth';
+  const label = busy ? 'Un momento…' : forgot ? 'Mandarme el link' : tab === 'in' ? 'Entrar' : 'Crear cuenta';
 
   return (
     <AnimatePresence>
@@ -67,7 +103,9 @@ export default function AccountModal() {
             exit={{ y: 24, scale: 0.97 }}
           >
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="font-display text-xl">{user ? `Hola, ${user.name.split(' ')[0]}` : 'Tu cuenta'}</h2>
+              <h2 className="font-display text-xl">
+                {view === 'recover' ? 'Contraseña nueva' : user ? `Hola, ${user.name.split(' ')[0]}` : 'Tu cuenta'}
+              </h2>
               <button onClick={close} aria-label="Cerrar" className="rounded-full p-2 hover:bg-white/10">
                 <X className="h-5 w-5" />
               </button>
@@ -75,7 +113,37 @@ export default function AccountModal() {
 
             <AutoHeight>
             <AnimatePresence mode="wait" initial={false}>
-            {user ? (
+            {view === 'recover' ? (
+              <motion.div key="recover" {...swap}>
+                <p className="mb-4 text-sm text-chrome-400">Elegí una contraseña nueva para tu cuenta. Tiene que tener al menos 8 caracteres.</p>
+                <form onSubmit={onSubmit}>
+                  <div className="space-y-3">
+                    <Field name="password" label="Contraseña nueva" type="password" autoComplete="new-password" minLength={8} />
+                    <Field name="password2" label="Repetila" type="password" autoComplete="new-password" minLength={8} />
+                  </div>
+                  <AnimatePresence initial={false}>
+                    {error && (
+                      <Reveal key="error" top>
+                        <p className="text-sm text-red-300" role="alert">{error}</p>
+                      </Reveal>
+                    )}
+                  </AnimatePresence>
+                  <button className="btn btn-chrome mt-3 w-full" disabled={busy} aria-busy={busy}>
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={busy ? 'busy' : 'save'}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        {busy ? 'Un momento…' : 'Guardar contraseña'}
+                      </motion.span>
+                    </AnimatePresence>
+                  </button>
+                </form>
+              </motion.div>
+            ) : view === 'profile' ? (
               <motion.div key="profile" {...swap}>
               <Profile
                 onPanel={() => {
@@ -97,6 +165,7 @@ export default function AccountModal() {
                       type="button"
                       onClick={() => {
                         setTab(t);
+                        setForgot(false);
                         setError(null);
                         setInfo(null);
                       }}
@@ -121,16 +190,38 @@ export default function AccountModal() {
                         <Field name="name" label="Nombre y apellido" autoComplete="name" />
                       </Reveal>
                     )}
+                    {forgot && (
+                      <Reveal key="forgot-hint">
+                        <p className="text-sm text-chrome-400">Poné el mail de tu cuenta y te mandamos un link para elegir una contraseña nueva.</p>
+                      </Reveal>
+                    )}
                   </AnimatePresence>
-                  <div className="space-y-3">
-                    <Field name="email" label="Mail" type="email" autoComplete="email" />
-                    <Field
-                      name="password"
-                      label="Contraseña"
-                      type="password"
-                      autoComplete={tab === 'in' ? 'current-password' : 'new-password'}
-                    />
-                  </div>
+                  <Field name="email" label="Mail" type="email" autoComplete="email" />
+                  <AnimatePresence initial={false}>
+                    {!forgot && (
+                      <Reveal key="password" top>
+                        <Field
+                          name="password"
+                          label="Contraseña"
+                          type="password"
+                          autoComplete={tab === 'in' ? 'current-password' : 'new-password'}
+                        />
+                      </Reveal>
+                    )}
+                  </AnimatePresence>
+                  <AnimatePresence initial={false}>
+                    {tab === 'in' && (
+                      <Reveal key="forgot-link" top>
+                        <button
+                          type="button"
+                          onClick={() => toggleForgot(!forgot)}
+                          className="text-xs text-chrome-400 underline-offset-4 transition-colors hover:text-chrome-100 hover:underline"
+                        >
+                          {forgot ? '← Volver a entrar' : '¿Olvidaste tu contraseña?'}
+                        </button>
+                      </Reveal>
+                    )}
+                  </AnimatePresence>
                   <AnimatePresence initial={false}>
                     {error && (
                       <Reveal key="error" top>
@@ -147,13 +238,13 @@ export default function AccountModal() {
                   <button className="btn btn-chrome mt-3 w-full" disabled={busy} aria-busy={busy}>
                     <AnimatePresence mode="wait" initial={false}>
                       <motion.span
-                        key={busy ? 'busy' : tab}
+                        key={label}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.2 }}
                       >
-                        {busy ? 'Un momento…' : tab === 'in' ? 'Entrar' : 'Crear cuenta'}
+                        {label}
                       </motion.span>
                     </AnimatePresence>
                   </button>
