@@ -23,8 +23,8 @@ function open() {
   if (!('transferControlToOffscreen' in HTMLCanvasElement.prototype) || matchMedia('(prefers-reduced-motion: reduce)').matches) return (worker = null);
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
   worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
-    if (data.gpu !== undefined) document.documentElement.classList.toggle('fx-gpu', data.gpu);
-    waiting.get(data.id)?.(data.live);
+    if ('glass' in data) document.documentElement.classList.toggle('fx-gpu', data.glass);
+    else waiting.get(data.id)?.(data.live);
   };
   worker.onerror = fail;
   document.addEventListener('visibilitychange', sync);
@@ -46,39 +46,57 @@ export function stage(host: HTMLElement, spec: Spec, tell: (live: boolean) => vo
     return { tint: () => {}, stop: () => {} };
   }
   if (spec.kind === 'metal') spec = { ...spec, map: new URL(spec.map, document.baseURI).href };
+  const waves = spec.kind === 'chrome' && spec.waves;
   const id = ++ids;
   const canvas = document.createElement('canvas');
   host.append(canvas);
-  const size = () => ({ id, w: canvas.clientWidth || 1, h: canvas.clientHeight || 1 });
+  // El vidrio que va encima del cromo lo dibuja el mismo efecto: le hace falta saber dónde está.
+  const glass = waves ? host.parentElement!.querySelector('.glass-frost') : null;
+  const size = () => {
+    const at = canvas.getBoundingClientRect();
+    const on = glass?.getBoundingClientRect();
+    return {
+      id, w: canvas.clientWidth || 1, h: canvas.clientHeight || 1,
+      card: on && [on.left - at.left, on.top - at.top, on.width, on.height, parseFloat(getComputedStyle(glass!).borderTopLeftRadius)],
+    };
+  };
   const surface = canvas.transferControlToOffscreen();
   waiting.set(id, tell);
   send({ do: 'add', spec, canvas: surface, ...size() }, [surface]);
 
   const resized = new ResizeObserver(() => send({ do: 'size', ...size() }));
   resized.observe(canvas);
-  const seen = new IntersectionObserver(([e]) => send({ do: 'show', id, on: e.isIntersecting }));
+  if (glass) resized.observe(glass);
+  let visible = false;
+  const seen = new IntersectionObserver(([e]) => send({ do: 'show', id, on: (visible = e.isIntersecting) }));
   seen.observe(host);
 
-  // Los rayos se inclinan apenas hacia el mouse.
-  let last: PointerEvent;
-  let frame = 0;
-  const move = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse' || calm) return;
-    last = e;
-    frame ||= requestAnimationFrame(() => {
-      frame = 0;
-      send({ do: 'aim', id, x: last.clientX / innerWidth, y: last.clientY / innerHeight });
-    });
+  // Los rayos se inclinan apenas hacia el mouse; en el cromo del cartel deja olas (también el dedo).
+  const aim = (e: PointerEvent) => {
+    if (calm || !visible || (!waves && e.pointerType !== 'mouse')) return;
+    const at = waves ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    send({ do: 'aim', id, x: (e.clientX - at.left) / at.width, y: (e.clientY - at.top) / at.height, tap: e.type === 'pointerdown' });
   };
-  if (spec.kind === 'rays') window.addEventListener('pointermove', move, { passive: true });
+  const away = (e: PointerEvent) => {
+    if (visible && (e.type === 'pointerleave' || e.pointerType !== 'mouse')) send({ do: 'aim', id, x: -1, y: -1 });
+  };
+  const root = document.documentElement;
+  if (spec.kind === 'rays' || waves) window.addEventListener('pointermove', aim, { passive: true });
+  if (waves) {
+    window.addEventListener('pointerdown', aim, { passive: true });
+    for (const end of ['pointerup', 'pointercancel'] as const) window.addEventListener(end, away, { passive: true });
+    root.addEventListener('pointerleave', away);
+  }
 
   return {
     tint: (hex: string) => send({ do: 'tint', id, hex }),
     stop() {
-      cancelAnimationFrame(frame);
       resized.disconnect();
       seen.disconnect();
-      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointermove', aim);
+      window.removeEventListener('pointerdown', aim);
+      for (const end of ['pointerup', 'pointercancel'] as const) window.removeEventListener(end, away);
+      root.removeEventListener('pointerleave', away);
       waiting.delete(id);
       send({ do: 'drop', id });
       canvas.remove();

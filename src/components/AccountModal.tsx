@@ -95,8 +95,10 @@ export default function AccountModal() {
 
   return (
     <AnimatePresence>
+      {accountOpen && <m.div key="haze" className="haze fixed inset-0 z-50" exit={{ opacity: 0 }} transition={{ duration: 0.15 }} />}
       {accountOpen && (
         <m.div
+          key="account"
           className="veil fixed inset-0 z-50 grid place-items-center p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
