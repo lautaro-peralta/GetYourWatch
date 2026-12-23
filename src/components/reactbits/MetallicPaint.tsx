@@ -4,6 +4,8 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 
 export interface MetallicPaintProps {
   imageSrc?: string;
+  /** GYW: lado máximo (px) al rasterizar un SVG. Usar ~2,5 veces el tamaño en pantalla. */
+  resolution?: number;
   text?: string;
   fontFamily?: string;
   fontWeight?: number | string;
@@ -334,12 +336,12 @@ const isVector = async (src: string): Promise<boolean> => {
   }
 };
 
-const drawImageSource = async (src: string): Promise<HTMLCanvasElement> => {
+const drawImageSource = async (src: string, maxSide: number): Promise<HTMLCanvasElement> => {
   const [image, vector] = await Promise.all([loadImage(src), isVector(src)]);
   let width = image.naturalWidth || image.width || MAX_SIDE;
   let height = image.naturalHeight || image.height || MAX_SIDE;
   const longest = Math.max(width, height);
-  const fit = vector ? MAX_SIDE / longest : clamp(1024 / longest, 1, MAX_SIDE / longest);
+  const fit = vector ? maxSide / longest : clamp(1024 / longest, 1, MAX_SIDE / longest);
   width = Math.max(1, Math.round(width * fit));
   height = Math.max(1, Math.round(height * fit));
   const canvas = document.createElement('canvas');
@@ -616,6 +618,7 @@ const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
 
 export default function MetallicPaint({
   imageSrc,
+  resolution = MAX_SIDE,
   text,
   fontFamily = 'system-ui, sans-serif',
   fontWeight = 800,
@@ -841,6 +844,11 @@ export default function MetallicPaint({
       state.raf = 0;
       if (!state.alive) return;
       const s = settingsRef.current;
+      // GYW: 30 fps en reposo; al inclinarlo con el mouse vuelve a la tasa de la pantalla
+      if (state.last && now - state.last < 30 && state.reveal === 1 && !state.targetX && !state.targetY) {
+        state.raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = state.last ? Math.min(0.05, (now - state.last) / 1000) : 1 / 60;
       state.last = now;
       const moving = !s.paused && !reduce && s.speed !== 0;
@@ -1019,7 +1027,7 @@ export default function MetallicPaint({
 
   useEffect(() => {
     let active = true;
-    const source = text ? drawTextSource(text, fontFamily, fontWeight) : imageSrc ? drawImageSource(imageSrc) : null;
+    const source = text ? drawTextSource(text, fontFamily, fontWeight) : imageSrc ? drawImageSource(imageSrc, resolution) : null;
     if (!source) {
       engineRef.current?.setImage(null);
       return undefined;
@@ -1036,7 +1044,7 @@ export default function MetallicPaint({
     return () => {
       active = false;
     };
-  }, [imageSrc, text, fontFamily, fontWeight]);
+  }, [imageSrc, text, fontFamily, fontWeight, resolution]);
 
   useEffect(() => {
     engineRef.current?.redraw();

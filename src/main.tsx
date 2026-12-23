@@ -1,13 +1,28 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/manrope';
-import '@fontsource-variable/outfit';
-import '@fontsource/jetbrains-mono/400.css';
+import { startTransition, StrictMode } from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { HashRouter } from 'react-router-dom';
+import './fonts.css';
 import './index.css';
-import App from './App';
+import App, { preloadRoute } from './App';
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!;
+const app = (
   <StrictMode>
-    <App />
-  </StrictMode>,
+    <HashRouter>
+      <App />
+    </HashRouter>
+  </StrictMode>
 );
+
+/* El build deja el Inicio ya dibujado en index.html (scripts/prerender.mjs).
+   En el Inicio React toma ese HTML; en otra ruta (#/...) se descarta. */
+const start = () => {
+  if (root.firstElementChild && /^#?\/?$/.test(location.hash)) {
+    // Como transición, React hidrata por partes y no traba el scroll ni los toques.
+    return startTransition(() => void hydrateRoot(root, app));
+  }
+  root.textContent = '';
+  document.documentElement.classList.remove('other-route');
+  createRoot(root).render(app);
+};
+preloadRoute(location.hash.slice(1)).then(start, start);

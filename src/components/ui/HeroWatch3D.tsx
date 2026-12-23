@@ -1,5 +1,9 @@
-import { useRef, useState, type PointerEvent } from 'react';
-import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react';
+import { useRef, type PointerEvent } from 'react';
+import * as m from 'motion/react-m';
+import { useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react';
+import { avifSet } from '../../lib/images';
+
+const HERO = './img/citizen-nj0150-hero.webp';
 
 /* Tarjeta del hero. En reposo se ve plana, como una foto dentro de su
    recuadro. Al pasar el mouse la tarjeta se inclina y se separa en tres
@@ -16,7 +20,6 @@ function useLayer(px: MotionValue<number>, py: MotionValue<number>, h: MotionVal
 
 export default function HeroWatch3D() {
   const ref = useRef<HTMLDivElement>(null);
-  const [reduce] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const px = useSpring(useMotionValue(0), SPRING);
   const py = useSpring(useMotionValue(0), SPRING);
   const h = useSpring(0, { stiffness: 120, damping: 20 });
@@ -34,7 +37,7 @@ export default function HeroWatch3D() {
   const labelShadow = useTransform(h, k => `0 ${k * 22}px ${k * 40}px -12px rgba(0,0,0,${k * 0.8})`);
 
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (reduce || e.pointerType !== 'mouse' || !ref.current) return;
+    if (e.pointerType !== 'mouse' || !ref.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const r = ref.current.getBoundingClientRect();
     px.set((e.clientX - r.left) / r.width - 0.5);
     py.set((e.clientY - r.top) / r.height - 0.5);
@@ -48,30 +51,36 @@ export default function HeroWatch3D() {
 
   return (
     <div ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} className="relative mx-auto h-[460px] w-full [perspective:900px]">
-      <motion.div
+      <m.div
         className="relative h-full w-full overflow-hidden rounded-[28px] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/10"
         style={{ rotateX, rotateY, scale: cardScale }}
       >
         {/* 1 · Fondo */}
-        <motion.div className="absolute -inset-6" style={{ x: bg.x, y: bg.y, scale: bgScale }}>
+        <m.div className="absolute -inset-6" style={{ x: bg.x, y: bg.y, scale: bgScale }}>
           <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_45%,#2a2a30_0%,#121215_55%,#060608_100%)]" />
-        </motion.div>
+        </m.div>
 
         {/* 2 · Reloj, dentro del recuadro */}
-        <motion.div
+        <m.div
           className="pointer-events-none absolute inset-x-0 -top-1 bottom-12 flex items-center justify-center"
           style={{ x: watch.x, y: watch.y, scale: watchScale }}
         >
-          <motion.img
-            src="./img/citizen-nj0150-hero.webp"
-            alt="Citizen Tsuyosa NJ0150-56E, automático de acero con esfera negra"
-            className="h-full w-auto select-none"
-            draggable={false}
-          />
-        </motion.div>
+          <picture className="contents">
+            <source type="image/avif" srcSet={avifSet(HERO, [256, 512, 751])} sizes="256px" />
+            <img
+              src={HERO}
+              width={751}
+              height={1220}
+              alt="Citizen Tsuyosa NJ0150-56E, automático de acero con esfera negra"
+              className="h-full w-auto select-none"
+              draggable={false}
+              fetchPriority="high"
+            />
+          </picture>
+        </m.div>
 
         {/* 3 · Cartel con el nombre */}
-        <motion.div
+        <m.div
           className="glass absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl px-4 py-3"
           style={{ x: label.x, y: labelY, boxShadow: labelShadow }}
         >
@@ -80,8 +89,8 @@ export default function HeroWatch3D() {
             <p className="font-display text-chrome-100">Citizen Tsuyosa</p>
           </div>
           <p className="font-mono text-xs text-chrome-400">NJ0150-56E</p>
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
     </div>
   );
 }

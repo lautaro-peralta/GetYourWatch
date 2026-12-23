@@ -1,0 +1,12 @@
+/* Tipografías recortadas al español (scripts/optimize-assets.py). Los caracteres que
+   falten (nombres con otras letras, etc.) los cubre la versión completa, que solo se baja si aparecen. */
+@font-face { font-family: 'Outfit Variable'; font-display: swap; font-weight: 300 600; src: url(@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0080-024F, U+2000-22FF; }
+@font-face { font-family: 'Outfit Variable'; font-display: swap; font-weight: 300 600; src: url(./fonts/outfit-es.woff2) format('woff2'); unicode-range: U+20-7E, U+A0, U+A1, U+A9, U+AA, U+B0, U+B7, U+BA, U+BF, U+C1, U+C9, U+CD, U+D1, U+D3, U+DA, U+DC, U+E1, U+E9, U+ED, U+F1, U+F3, U+FA, U+FC, U+2013, U+2014, U+2018, U+2019, U+201C, U+201D, U+2022, U+2026, U+2212; }
+@font-face { font-family: 'Manrope Variable'; font-display: swap; font-weight: 400 700; src: url(@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0080-024F, U+2000-22FF; }
+@font-face { font-family: 'Manrope Variable'; font-display: swap; font-weight: 400 700; src: url(./fonts/manrope-es.woff2) format('woff2'); unicode-range: U+20-7E, U+A0, U+A1, U+A9, U+AA, U+B0, U+B7, U+BA, U+BF, U+C1, U+C9, U+CD, U+D1, U+D3, U+DA, U+DC, U+E1, U+E9, U+ED, U+F1, U+F3, U+FA, U+FC, U+2013, U+2014, U+2018, U+2019, U+201C, U+201D, U+2022, U+2026, U+2212; }
+@font-face { font-family: 'JetBrains Mono'; font-display: swap; font-weight: 400; src: url(@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2) format('woff2'); unicode-range: U+0080-024F, U+2000-22FF; }
+@font-face { font-family: 'JetBrains Mono'; font-display: swap; font-weight: 400; src: url(./fonts/jetbrains-mono-es.woff2) format('woff2'); unicode-range: U+20-7E, U+A0, U+A1, U+A9, U+AA, U+B0, U+B7, U+BA, U+BF, U+C1, U+C9, U+CD, U+D1, U+D3, U+DA, U+DC, U+E1, U+E9, U+ED, U+F1, U+F3, U+FA, U+FC, U+2013, U+2014, U+2018, U+2019, U+201C, U+201D, U+2022, U+2026, U+2212; }
+
+/* Mientras bajan, el texto ocupa lo mismo que con la tipografía final: la página no salta. */
+@font-face { font-family: 'Outfit Respaldo'; src: local('Arial'), local('Liberation Sans'), local('Roboto'); size-adjust: 98.4%; ascent-override: 101.6%; descent-override: 26.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Manrope Respaldo'; src: local('Arial'), local('Liberation Sans'), local('Roboto'); size-adjust: 101.4%; ascent-override: 105.1%; descent-override: 29.6%; line-gap-override: 0%; }

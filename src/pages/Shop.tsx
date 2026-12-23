@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import * as m from 'motion/react-m';
+import { AnimatePresence } from 'motion/react';
 import ProductCard from '../components/ui/ProductCard';
 import { useStore } from '../store';
 import { tierFor, type Brand, type Movement } from '../data/catalog';
@@ -74,10 +75,10 @@ export default function Shop() {
         {list.length === 1 ? '1 reloj' : `${list.length} relojes`}
       </p>
 
-      <motion.div layout className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <m.div layout className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout">
           {list.map(p => (
-            <motion.div
+            <m.div
               key={p.id}
               layout
               initial={{ opacity: 0, scale: 0.96 }}
@@ -86,21 +87,21 @@ export default function Shop() {
               transition={{ duration: 0.25 }}
             >
               <ProductCard p={p} />
-            </motion.div>
+            </m.div>
           ))}
         </AnimatePresence>
-      </motion.div>
+      </m.div>
 
       <AnimatePresence>
         {list.length === 0 && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0, transition: { delay: 0.2 } }}
             exit={{ opacity: 0 }}
             className="glass mt-4 rounded-3xl p-10 text-center text-chrome-400"
           >
             No encontramos nada con esos filtros. Probá con otra marca o escribinos: muchas veces lo conseguimos por encargo.
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </section>
@@ -119,7 +120,7 @@ function Pills<T extends string>({ options, value, onChange }: { options: readon
           className={`relative rounded-full px-3.5 py-1.5 text-sm transition-colors duration-300 ${value === o ? 'text-carbon-950' : 'text-chrome-400 hover:text-chrome-100'}`}
         >
           {value === o && (
-            <motion.span
+            <m.span
               layoutId={`pill-${id}`}
               className="absolute inset-0 rounded-full bg-chrome-100"
               transition={{ type: 'spring', stiffness: 380, damping: 34 }}

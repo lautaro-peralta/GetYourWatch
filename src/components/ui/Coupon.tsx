@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useAnimationControls } from 'motion/react';
+import * as m from 'motion/react-m';
+import { AnimatePresence, useAnimationControls } from 'motion/react';
 import { Check, Copy, Scissors } from 'lucide-react';
 
 /* Cupón de bienvenida con forma de ticket recortable. Al tocarlo copia el
@@ -31,7 +32,7 @@ export default function Coupon({ code, pct, onCopied }: { code: string; pct: num
   };
 
   return (
-    <motion.button
+    <m.button
       type="button"
       onClick={copy}
       aria-label={`Copiar el código ${code}: ${pct}% de descuento en tu primera compra`}
@@ -47,11 +48,11 @@ export default function Coupon({ code, pct, onCopied }: { code: string; pct: num
       <span className="coupon-cut relative self-stretch" aria-hidden="true">
         <Scissors className="absolute -top-2.5 left-1/2 h-3 w-3 -translate-x-1/2 -rotate-90 text-zinc-700" />
       </span>
-      <motion.span animate={stub} style={{ originX: 0, originY: 0.5 }} className="flex flex-col justify-center py-2 pl-3.5 pr-5">
+      <m.span animate={stub} style={{ originX: 0, originY: 0.5 }} className="flex flex-col justify-center py-2 pl-3.5 pr-5">
         <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-700">Código</span>
         <span className="relative grid">
           <AnimatePresence mode="wait" initial={false}>
-            <motion.span
+            <m.span
               key={copied ? 'ok' : 'code'}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -68,10 +69,10 @@ export default function Coupon({ code, pct, onCopied }: { code: string; pct: num
                   {code} <Copy className="h-3.5 w-3.5 text-zinc-700" />
                 </>
               )}
-            </motion.span>
+            </m.span>
           </AnimatePresence>
         </span>
-      </motion.span>
-    </motion.button>
+      </m.span>
+    </m.button>
   );
 }

@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import * as m from 'motion/react-m';
+import { AnimatePresence } from 'motion/react';
 import { ShoppingBag, User, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { useStore } from '../store';
@@ -20,7 +21,7 @@ export default function Navbar() {
     <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6">
       <nav className="glass mx-auto flex max-w-6xl items-center justify-between rounded-full py-2 pl-2 pr-2 sm:pl-3">
         <NavLink to="/" className="flex items-center gap-2.5" aria-label="GetYourWatch, inicio">
-          <img src="./img/logo.png" alt="" className="h-9 w-9 rounded-full ring-1 ring-white/25" />
+          <img src="./img/r/logo-108.webp" alt="" width={36} height={36} className="h-9 w-9 rounded-full ring-1 ring-white/25" />
           <span className="hidden font-display text-lg font-medium tracking-tight text-chrome-100 sm:block">
             GetYourWatch
           </span>
@@ -41,7 +42,7 @@ export default function Navbar() {
                   {l.label}
                 </NavLink>
                 {active && (
-                  <motion.span
+                  <m.span
                     layoutId="nav-pill"
                     className="absolute inset-0 rounded-full bg-chrome-100"
                     transition={{ type: 'spring', stiffness: 420, damping: 34 }}
@@ -68,7 +69,7 @@ export default function Navbar() {
             <ShoppingBag className="h-4 w-4" />
             <AnimatePresence>
               {cart.length > 0 && (
-                <motion.span
+                <m.span
                   key={cart.length}
                   initial={{ scale: 0.4, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
@@ -77,7 +78,7 @@ export default function Navbar() {
                   className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-chrome-100 px-1 text-[10px] font-bold text-carbon-950"
                 >
                   {cart.length}
-                </motion.span>
+                </m.span>
               )}
             </AnimatePresence>
           </button>
@@ -88,7 +89,7 @@ export default function Navbar() {
             aria-label="Menú"
           >
             <AnimatePresence mode="wait" initial={false}>
-              <motion.span
+              <m.span
                 key={open ? 'x' : 'menu'}
                 initial={{ rotate: -90, opacity: 0 }}
                 animate={{ rotate: 0, opacity: 1 }}
@@ -96,7 +97,7 @@ export default function Navbar() {
                 transition={{ duration: 0.2 }}
               >
                 {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </motion.span>
+              </m.span>
             </AnimatePresence>
           </button>
         </div>
@@ -104,7 +105,7 @@ export default function Navbar() {
 
       <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: -8, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -123,7 +124,7 @@ export default function Navbar() {
               {l.label}
             </NavLink>
           ))}
-        </motion.div>
+        </m.div>
       )}
       </AnimatePresence>
     </header>

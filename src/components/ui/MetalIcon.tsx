@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import MetallicPaint from '../reactbits/MetallicPaint';
+import { MetallicPaint } from '../effects';
+import Deferred from './Deferred';
 
 /* Convierte un ícono de lucide en una pieza de metal líquido.
    Se dibuja el ícono oculto, se toma su SVG y se le pasa a MetallicPaint,
@@ -21,7 +22,9 @@ export default function MetalIcon({ icon: Icon, paused = false, className = '' }
       <span ref={holder} className="hidden">
         <Icon width={240} height={240} strokeWidth={2.6} />
       </span>
-      {src && <MetallicPaint imageSrc={src} scale={0.9} speed={0.5} density={2.2} dispersion={0.12} mouseTilt={0.3} paused={paused} />}
+      <Deferred near>
+        {src && <MetallicPaint imageSrc={src} resolution={512} scale={0.9} speed={0.5} density={2.2} dispersion={0.12} mouseTilt={0.3} paused={paused} />}
+      </Deferred>
     </div>
   );
 }

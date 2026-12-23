@@ -1,5 +1,6 @@
 import { Plus, RotateCcw } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import * as m from 'motion/react-m';
+import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import SpotlightCard from '../reactbits/SpotlightCard';
@@ -106,7 +107,7 @@ export default function ProductCard({ p }: { p: Product }) {
             <span className="relative grid h-4 w-4 place-items-center" aria-hidden="true">
               <AnimatePresence initial={false}>
                 {inCart ? (
-                  <motion.svg
+                  <m.svg
                     key="check"
                     viewBox="0 0 24 24"
                     className="absolute h-4 w-4"
@@ -117,15 +118,15 @@ export default function ProductCard({ p }: { p: Product }) {
                     strokeLinejoin="round"
                     exit={{ opacity: 0 }}
                   >
-                    <motion.path
+                    <m.path
                       d="M5 12.5l4.5 4.5L19 7.5"
                       initial={{ pathLength: 0 }}
                       animate={{ pathLength: 1 }}
                       transition={{ duration: 0.45, delay: 0.18, ease: [0.22, 0.8, 0.24, 1] }}
                     />
-                  </motion.svg>
+                  </m.svg>
                 ) : (
-                  <motion.span
+                  <m.span
                     key="plus"
                     className="absolute"
                     initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
@@ -134,7 +135,7 @@ export default function ProductCard({ p }: { p: Product }) {
                     transition={{ duration: 0.3, ease: [0.22, 0.8, 0.24, 1] }}
                   >
                     <Plus className="h-4 w-4" />
-                  </motion.span>
+                  </m.span>
                 )}
               </AnimatePresence>
             </span>

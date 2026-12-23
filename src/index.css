@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Manrope Variable", system-ui, sans-serif;
-  --font-display: "Outfit Variable", "Manrope Variable", sans-serif;
+  --font-sans: "Manrope Variable", "Manrope Respaldo", system-ui, sans-serif;
+  --font-display: "Outfit Variable", "Outfit Respaldo", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --color-carbon-950: #040406;
@@ -35,6 +35,13 @@ body {
 ::selection { background: #f4f4f5; color: #040406; }
 
 @layer components {
+/* Entrada del título: cada palabra baja y se enfoca */
+.blur-in { display: inline-block; animation: blur-in 700ms cubic-bezier(0.22, 0.8, 0.24, 1) backwards; }
+@keyframes blur-in {
+  from { opacity: 0; filter: blur(10px); transform: translateY(-50px); }
+  50% { opacity: 0.5; filter: blur(5px); transform: translateY(5px); }
+}
+
 /* Chrome text: gradiente metálico con un filo de luz arriba */
 .text-chrome {
   background: var(--chrome);

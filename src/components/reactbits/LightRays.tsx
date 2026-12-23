@@ -435,6 +435,11 @@ const LightRays = ({
       }
       if (lost) return;
       const s = settingsRef.current;
+      // GYW: es un fondo lento a pantalla completa; 30 fps se ven igual y usan la mitad de GPU
+      if (opening >= 1 && now - last < 30) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = clamp((now - last) / 1000 || 0, 0, 0.05);
       last = Math.max(last, now);
       time += dt * s.speed * (reduced ? 0.35 : 1);

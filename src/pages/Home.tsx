@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ShieldCheck, MapPin, Truck } from 'lucide-react';
-import BlurText from '../components/reactbits/BlurText';
 import ShinyText from '../components/reactbits/ShinyText';
 import HeroWatch3D from '../components/ui/HeroWatch3D';
 import MetalIcon from '../components/ui/MetalIcon';
-import LiquidChrome from '../components/reactbits/LiquidChrome';
+import { LiquidChrome } from '../components/effects';
+import Deferred from '../components/ui/Deferred';
 import ProductCard from '../components/ui/ProductCard';
 import Coupon from '../components/ui/Coupon';
 import { TIERS, WHATSAPP_URL } from '../data/catalog';
@@ -24,7 +24,10 @@ export default function Home() {
             <MapPin className="h-3.5 w-3.5" /> Rosario · Envíos a todo el país
           </p>
           <h1 className="font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-7xl">
-            <BlurText text="Relojes originales," animateBy="words" delay={90} className="text-chrome-100" />
+            {/* Entrada en CSS (.blur-in): arranca con el primer pintado, sin esperar al JS */}
+            <span className="block text-chrome-100">
+              <span className="blur-in">Relojes</span> <span className="blur-in [animation-delay:90ms]">originales,</span>
+            </span>
             <ShinyText
               text="en tu muñeca."
               color="#8a8a94"
@@ -123,7 +126,9 @@ export default function Home() {
       {/* CTA CROMADO */}
       <section className="relative mx-auto mt-28 max-w-6xl overflow-hidden rounded-[2rem] px-5" style={{ height: 380 }}>
         <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
-          <LiquidChrome color="#b9bcc4" speed={calm ? 0 : 0.15} amplitude={0.25} interactive={!calm} />
+          <Deferred near>
+            <LiquidChrome color="#b9bcc4" speed={calm ? 0 : 0.15} amplitude={0.25} interactive={!calm} />
+          </Deferred>
         </div>
         <div className="pointer-events-none relative grid h-full place-items-center">
           <div className="glass pointer-events-auto max-w-lg rounded-3xl p-8 text-center">

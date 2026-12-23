@@ -1,6 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PRODUCTS, tierFor, type Product } from './data/catalog';
-import { clearRecovery, hasBackend, isRecoveryPending, onRecovery, supabase } from './lib/supabase';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import {
+  clearRecovery, fetchPublicProducts, getSupabase, hasBackend, isRecoveryPending, maybeSignedIn, onRecovery,
+} from './lib/supabase';
 
 /* Estado de la tienda. Con Supabase configurado (ver src/lib/supabase.ts) las
    cuentas, el catálogo, los cupones y los pedidos viven en la base y los
@@ -45,6 +48,8 @@ export interface AuthResult {
 }
 
 interface Backend {
+  /** Prepara la conexión cuando se está por necesitar (cuenta o carrito). */
+  warmUp: () => void;
   products: Product[];
   featuredIds: string[];
   toggleFeatured: (id: string) => void;
@@ -86,16 +91,25 @@ interface Store extends Backend {
   priceFor: (p: Product) => { list: number; final: number; pct: number };
 }
 
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 function usePersisted<T>(key: string, initial: T) {
-  const [value, setValue] = useState<T>(() => {
+  const [value, setValue] = useState(initial);
+  const loaded = useRef(false);
+  // Se lee después del primer render: el HTML prearmado no conoce lo guardado y tiene que coincidir.
+  useIsoLayoutEffect(() => {
     try {
       const raw = localStorage.getItem(key);
-      return raw ? (JSON.parse(raw) as T) : initial;
+      if (raw) setValue(JSON.parse(raw) as T);
     } catch {
-      return initial;
+      /* dato roto o modo privado: queda el valor inicial */
     }
-  });
+  }, [key]);
   useEffect(() => {
+    if (!loaded.current) {
+      loaded.current = true; // este valor todavía es el inicial: no pisar lo guardado
+      return;
+    }
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
@@ -137,6 +151,7 @@ const fromQuote = (q: QuoteRow): Quote => ({
   subtotal: Number(q.subtotal), pct: q.pct, source: q.source, total: Number(q.total), promoCode: q.promo_code, promoError: q.promo_error,
 });
 
+const OFFLINE = 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.';
 const AUTH_ERRORS: [RegExp, string][] = [
   [/invalid login credentials/i, 'El mail o la contraseña no coinciden.'],
   [/email not confirmed/i, 'Todavía no confirmaste tu mail. Revisá tu casilla (y el spam).'],
@@ -148,14 +163,13 @@ const AUTH_ERRORS: [RegExp, string][] = [
   [/session missing|session.*expired|invalid.*(code|flow)/i, 'El link venció o ya se usó. Pedí uno nuevo.'],
   [/password/i, 'La contraseña tiene que tener al menos 8 caracteres.'],
   [/rate limit|too many/i, 'Demasiados intentos. Probá de nuevo en unos minutos.'],
-  [/fetch|network/i, 'No pudimos conectarnos. Revisá tu conexión y probá de nuevo.'],
+  [/fetch|network/i, OFFLINE],
 ];
 const authError = (msg: string) => AUTH_ERRORS.find(([re]) => re.test(msg))?.[1] ?? 'No se pudo completar. Probá de nuevo.';
 
 function useSupabaseBackend(notify: (m: string) => void): Backend {
-  const sb = supabase!;
   const [products, setProducts] = useState<Product[]>(PRODUCTS);
-  const [uid, setUid] = useState<string | null>(null);
+  const [uid, setUid] = useState<string | null | undefined>(undefined); // undefined: todavía no se sabe
   const [recovering, setRecovering] = useState(isRecoveryPending);
   useEffect(() => onRecovery(() => setRecovering(true)), []);
   const [user, setUser] = useState<User | null>(null);
@@ -163,44 +177,68 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
   const [promos, setPromos] = useState<Promo[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
 
+  // Cliente de supabase-js, a pedido. La primera vez queda escuchando la sesión.
+  const conn = useRef<Promise<SupabaseClient> | null>(null);
+  const connect = useCallback(() => {
+    conn.current ??= getSupabase().then(
+      sb => {
+        // No se llama a la base dentro del callback: el perfil se carga en el efecto de abajo.
+        sb.auth.onAuthStateChange((_e, session) => setUid(session?.user.id ?? null));
+        return sb;
+      },
+      e => {
+        conn.current = null;
+        throw e;
+      },
+    );
+    return conn.current;
+  }, []);
+
   const loadProducts = useCallback(async () => {
-    const { data, error } = await sb.from('products').select('*').order('sort');
-    if (!error && data) setProducts((data as ProductRow[]).map(fromRow));
-  }, [sb]);
+    try {
+      // Con sesión va por el cliente: el admin ve también los relojes inactivos.
+      const rows = conn.current
+        ? (await (await conn.current).from('products').select('*').order('sort').throwOnError()).data
+        : await fetchPublicProducts();
+      if (rows) setProducts((rows as ProductRow[]).map(fromRow));
+    } catch {
+      /* sin conexión: queda el catálogo que ya estaba */
+    }
+  }, []);
 
   useEffect(() => {
-    loadProducts();
-    sb.auth.getSession().then(({ data }) => setUid(data.session?.user.id ?? null));
-    // No se llama a la base dentro del callback: el perfil se carga en el efecto de abajo.
-    const { data } = sb.auth.onAuthStateChange((_e, session) => setUid(session?.user.id ?? null));
-    return () => data.subscription.unsubscribe();
-  }, [sb, loadProducts]);
+    if (maybeSignedIn()) connect().catch(() => setUid(null));
+    else setUid(null);
+  }, [connect]);
 
   const loadUser = useCallback(async () => {
     if (!uid) return setUser(null);
+    const sb = await connect();
     const [{ data: p }, { count }] = await Promise.all([
       sb.from('profiles').select('id, email, name, is_admin, member_since').eq('id', uid).single(),
       sb.from('orders').select('id', { count: 'exact', head: true }).eq('user_id', uid).in('status', ['pagado', 'entregado']),
     ]);
     if (!p) return setUser(null);
     setUser({ id: p.id, email: p.email, name: p.name, admin: p.is_admin, months: monthsSince(p.member_since), purchases: count ?? 0 });
-  }, [sb, uid]);
+  }, [connect, uid]);
 
   useEffect(() => {
+    if (uid === undefined) return;
     loadUser();
-    loadProducts(); // el admin ve también los relojes inactivos
-  }, [loadUser, loadProducts]);
+    loadProducts();
+  }, [uid, loadUser, loadProducts]);
 
   const fail = (what: string) => notify(`No se pudo ${what}. Probá de nuevo.`);
 
   return {
+    warmUp: () => void connect().catch(() => {}),
     products,
     featuredIds: products.filter(p => p.featured).map(p => p.id),
     toggleFeatured: async id => {
       const p = products.find(x => x.id === id);
       if (!p) return;
       setProducts(ps => ps.map(x => (x.id === id ? { ...x, featured: !x.featured } : x)));
-      const { error } = await sb.from('products').update({ featured: !p.featured }).eq('id', id);
+      const { error } = await (await connect()).from('products').update({ featured: !p.featured }).eq('id', id);
       if (error) {
         fail('guardar el destacado');
         loadProducts();
@@ -208,11 +246,15 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
     },
     user,
     login: async (email, password, captchaToken) => {
+      const sb = await connect().catch(() => null);
+      if (!sb) return { error: OFFLINE };
       const { error } = await sb.auth.signInWithPassword({ email: email.trim().toLowerCase(), password, options: { captchaToken } });
       return error ? { error: authError(error.message) } : {};
     },
     register: async (name, email, password, captchaToken) => {
       if (password.length < 8) return { error: 'La contraseña tiene que tener al menos 8 caracteres.' };
+      const sb = await connect().catch(() => null);
+      if (!sb) return { error: OFFLINE };
       const { data, error } = await sb.auth.signUp({
         email: email.trim().toLowerCase(),
         password,
@@ -225,9 +267,11 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
       return {};
     },
     logout: async () => {
-      await sb.auth.signOut();
+      await (await connect()).auth.signOut();
     },
     sendReset: async (email, captchaToken) => {
+      const sb = await connect().catch(() => null);
+      if (!sb) return { error: OFFLINE };
       const { error } = await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
         redirectTo: location.origin + location.pathname,
         captchaToken,
@@ -239,6 +283,8 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
     recovering,
     updatePassword: async password => {
       if (password.length < 8) return { error: 'La contraseña tiene que tener al menos 8 caracteres.' };
+      const sb = await connect().catch(() => null);
+      if (!sb) return { error: OFFLINE };
       const { error } = await sb.auth.updateUser({ password });
       return error ? { error: authError(error.message) } : {};
     },
@@ -248,7 +294,7 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
     },
     customers,
     loadCustomers: async () => {
-      const { data, error } = await sb.rpc('admin_customers');
+      const { data, error } = await (await connect()).rpc('admin_customers');
       if (error) return fail('cargar los clientes');
       setCustomers(
         (data as { id: string; email: string; name: string; is_admin: boolean; months: number; purchases: number }[]).map(c => ({
@@ -259,13 +305,13 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
     setUserMonths: async (id, months) => {
       const m = Math.max(0, Math.floor(months) || 0);
       setCustomers(cs => cs.map(c => (c.id === id ? { ...c, months: m } : c)));
-      const { error } = await sb.from('profiles').update({ member_since: monthsAgo(m) }).eq('id', id);
+      const { error } = await (await connect()).from('profiles').update({ member_since: monthsAgo(m) }).eq('id', id);
       if (error) fail('guardar la antigüedad');
       else if (id === user?.id) loadUser();
     },
     promos,
     loadPromos: async () => {
-      const { data, error } = await sb.from('promos').select('*').order('created_at');
+      const { data, error } = await (await connect()).from('promos').select('*').order('created_at');
       if (error) return fail('cargar los cupones');
       setPromos(data.map(p => ({ code: p.code, percent: p.percent, firstPurchaseOnly: p.first_purchase_only, active: p.active })));
     },
@@ -273,7 +319,7 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
       const c = checkPromo(p);
       if (c.error) return c.error;
       const row = { code: c.code!, percent: p.percent, first_purchase_only: p.firstPurchaseOnly, active: true };
-      const { error } = await sb.from('promos').insert(row);
+      const { error } = await (await connect()).from('promos').insert(row);
       if (error) return error.code === '23505' ? 'Ese cupón ya existe.' : 'No se pudo crear el cupón.';
       setPromos(ps => [...ps, { ...p, code: c.code!, active: true }]);
       return null;
@@ -282,12 +328,12 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
       const p = promos.find(x => x.code === code);
       if (!p) return;
       setPromos(ps => ps.map(x => (x.code === code ? { ...x, active: !x.active } : x)));
-      const { error } = await sb.from('promos').update({ active: !p.active }).eq('code', code);
+      const { error } = await (await connect()).from('promos').update({ active: !p.active }).eq('code', code);
       if (error) fail('cambiar el cupón');
     },
     orders,
     loadOrders: async () => {
-      const { data, error } = await sb
+      const { data, error } = await (await connect())
         .from('orders')
         .select('id, created_at, status, discount_source, total, profiles(name, email), order_items(product_id)')
         .order('created_at', { ascending: false })
@@ -307,16 +353,16 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
     },
     setOrderStatus: async (id, status) => {
       setOrders(os => os.map(o => (o.id === id ? { ...o, status } : o)));
-      const { error } = await sb.from('orders').update({ status }).eq('id', id);
+      const { error } = await (await connect()).from('orders').update({ status }).eq('id', id);
       if (error) fail('cambiar el estado del pedido');
     },
     quote: async (ids, code) => {
-      const { data, error } = await sb.rpc('quote_cart', { product_ids: ids, promo_code: code });
+      const { data, error } = await (await connect()).rpc('quote_cart', { product_ids: ids, promo_code: code });
       if (error) throw error;
       return fromQuote(data as QuoteRow);
     },
     placeOrder: async (ids, code) => {
-      const { data, error } = await sb.rpc('place_order', { product_ids: ids, promo_code: code });
+      const { data, error } = await (await connect()).rpc('place_order', { product_ids: ids, promo_code: code });
       if (error) throw error;
       const q = data as QuoteRow;
       return { ...fromQuote(q), orderId: q.order_id ?? null };
@@ -367,6 +413,7 @@ function useDemoBackend(): Backend {
   };
 
   return {
+    warmUp: () => {},
     products: PRODUCTS,
     featuredIds,
     toggleFeatured: id => setFeatured(f => (f.includes(id) ? f.filter(x => x !== id) : [...f, id])),
@@ -438,6 +485,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const b = useBackend(notify);
+  const { warmUp } = b;
+  const openCart = useCallback((v: boolean) => { if (v) warmUp(); setCartOpen(v); }, [warmUp]);
+  const openAccount = useCallback((v: boolean) => { if (v) warmUp(); setAccountOpen(v); }, [warmUp]);
   const validCart = useMemo(() => cart.filter(id => b.products.some(p => p.id === id)), [cart, b.products]);
 
   const value: Store = {
@@ -451,9 +501,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     removeFromCart: id => setCart(c => c.filter(x => x !== id)),
     clearCart: () => setCart([]),
     cartOpen,
-    setCartOpen,
+    setCartOpen: openCart,
     accountOpen,
-    setAccountOpen,
+    setAccountOpen: openAccount,
     toast,
     notify,
     priceFor: p => {

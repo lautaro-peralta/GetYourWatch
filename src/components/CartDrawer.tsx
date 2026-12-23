@@ -1,4 +1,5 @@
-import { AnimatePresence, motion } from 'motion/react';
+import * as m from 'motion/react-m';
+import { AnimatePresence } from 'motion/react';
 import { X, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { usd, useStore, type Quote } from '../store';
@@ -83,14 +84,14 @@ export default function CartDrawer() {
     <AnimatePresence>
       {cartOpen && (
         <>
-          <motion.div
+          <m.div
             className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setCartOpen(false)}
           />
-          <motion.aside
+          <m.aside
             role="dialog"
             aria-label="Carrito"
             className="glass fixed inset-y-2 right-2 z-50 flex w-[min(420px,calc(100%-1rem))] flex-col rounded-3xl p-5"
@@ -109,7 +110,7 @@ export default function CartDrawer() {
             <div className="-mx-1 mt-4 flex-1 space-y-2 overflow-y-auto px-1">
               <AnimatePresence initial={false}>
               {items.length === 0 && (
-                <motion.p
+                <m.p
                   key="empty"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1, transition: { delay: 0.25 } }}
@@ -117,10 +118,10 @@ export default function CartDrawer() {
                   className="py-12 text-center text-sm text-chrome-500"
                 >
                   Todavía no agregaste nada.
-                </motion.p>
+                </m.p>
               )}
               {items.map(p => (
-                <motion.div
+                <m.div
                   key={p.id}
                   layout
                   initial={{ opacity: 0, x: 24 }}
@@ -138,7 +139,7 @@ export default function CartDrawer() {
                   <button onClick={() => removeFromCart(p.id)} aria-label={`Quitar ${p.ref}`} className="rounded-full p-2 text-chrome-500 transition-colors duration-300 hover:text-chrome-100">
                     <Trash2 className="h-4 w-4" />
                   </button>
-                </motion.div>
+                </m.div>
               ))}
               </AnimatePresence>
             </div>
@@ -171,7 +172,7 @@ export default function CartDrawer() {
                 <p className="text-center text-xs text-chrome-500">Te confirmamos stock y forma de pago en el momento.</p>
               </div>
             )}
-          </motion.aside>
+          </m.aside>
         </>
       )}
     </AnimatePresence>

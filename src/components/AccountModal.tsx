@@ -1,4 +1,5 @@
-import { AnimatePresence, motion } from 'motion/react';
+import * as m from 'motion/react-m';
+import { AnimatePresence } from 'motion/react';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -85,14 +86,14 @@ export default function AccountModal() {
   return (
     <AnimatePresence>
       {accountOpen && (
-        <motion.div
+        <m.div
           className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={close}
         >
-          <motion.div
+          <m.div
             role="dialog"
             aria-modal="true"
             aria-label="Tu cuenta"
@@ -114,7 +115,7 @@ export default function AccountModal() {
             <AutoHeight>
             <AnimatePresence mode="wait" initial={false}>
             {view === 'recover' ? (
-              <motion.div key="recover" {...swap}>
+              <m.div key="recover" {...swap}>
                 <p className="mb-4 text-sm text-chrome-400">Elegí una contraseña nueva para tu cuenta. Tiene que tener al menos 8 caracteres.</p>
                 <form onSubmit={onSubmit}>
                   <div className="space-y-3">
@@ -130,7 +131,7 @@ export default function AccountModal() {
                   </AnimatePresence>
                   <button className="btn btn-chrome mt-3 w-full" disabled={busy} aria-busy={busy}>
                     <AnimatePresence mode="wait" initial={false}>
-                      <motion.span
+                      <m.span
                         key={busy ? 'busy' : 'save'}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -138,13 +139,13 @@ export default function AccountModal() {
                         transition={{ duration: 0.2 }}
                       >
                         {busy ? 'Un momento…' : 'Guardar contraseña'}
-                      </motion.span>
+                      </m.span>
                     </AnimatePresence>
                   </button>
                 </form>
-              </motion.div>
+              </m.div>
             ) : view === 'profile' ? (
-              <motion.div key="profile" {...swap}>
+              <m.div key="profile" {...swap}>
               <Profile
                 onPanel={() => {
                   close();
@@ -155,9 +156,9 @@ export default function AccountModal() {
                   close();
                 }}
               />
-              </motion.div>
+              </m.div>
             ) : (
-              <motion.div key="auth" {...swap}>
+              <m.div key="auth" {...swap}>
                 <div className="relative mb-5 grid grid-cols-2 rounded-full bg-white/5 p-1 text-sm">
                   {(['in', 'up'] as const).map(t => (
                     <button
@@ -173,7 +174,7 @@ export default function AccountModal() {
                       className={`relative rounded-full py-2 transition-colors duration-300 ${tab === t ? 'text-carbon-950' : 'text-chrome-400 hover:text-chrome-200'}`}
                     >
                       {tab === t && (
-                        <motion.span
+                        <m.span
                           layoutId="auth-tab"
                           className="absolute inset-0 rounded-full bg-chrome-100"
                           transition={{ type: 'spring', stiffness: 380, damping: 34 }}
@@ -237,7 +238,7 @@ export default function AccountModal() {
                   {backend && <Turnstile ref={captchaRef} onToken={setCaptcha} />}
                   <button className="btn btn-chrome mt-3 w-full" disabled={busy} aria-busy={busy}>
                     <AnimatePresence mode="wait" initial={false}>
-                      <motion.span
+                      <m.span
                         key={label}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -245,7 +246,7 @@ export default function AccountModal() {
                         transition={{ duration: 0.2 }}
                       >
                         {label}
-                      </motion.span>
+                      </m.span>
                     </AnimatePresence>
                   </button>
                   <AnimatePresence initial={false}>
@@ -268,12 +269,12 @@ export default function AccountModal() {
                   </div>
                 </div>
                 )}
-              </motion.div>
+              </m.div>
             )}
             </AnimatePresence>
             </AutoHeight>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );
@@ -302,16 +303,16 @@ function AutoHeight({ children }: { children: React.ReactNode }) {
     return () => ro.disconnect();
   }, []);
   return (
-    <motion.div animate={{ height: h }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden">
+    <m.div animate={{ height: h }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden">
       <div ref={inner}>{children}</div>
-    </motion.div>
+    </m.div>
   );
 }
 
 /* Campo que aparece o desaparece: abre su alto y se funde, sin saltos */
 function Reveal({ children, top = false }: { children: React.ReactNode; top?: boolean }) {
   return (
-    <motion.div
+    <m.div
       initial={{ height: 0, opacity: 0 }}
       animate={{ height: 'auto', opacity: 1 }}
       exit={{ height: 0, opacity: 0 }}
@@ -319,7 +320,7 @@ function Reveal({ children, top = false }: { children: React.ReactNode; top?: bo
       className="overflow-hidden"
     >
       <div className={top ? 'pt-3' : 'pb-3'}>{children}</div>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -340,7 +341,7 @@ function Profile({ onPanel, onLogout }: { onPanel: () => void; onLogout: () => v
         {next && (
           <>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
-              <motion.div
+              <m.div
                 className="h-full rounded-full bg-chrome-200"
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.round(progress * 100)}%` }}

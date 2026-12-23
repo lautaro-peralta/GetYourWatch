@@ -174,7 +174,7 @@ function Zoom({ p }: { p: Parameters<typeof WatchImage>[0]['p'] }) {
       onMouseLeave={() => setOn(false)}
     >
       <div className="h-full w-full transition-transform duration-300 ease-out" style={{ transformOrigin: origin, transform: on && p.image ? 'scale(1.8)' : 'scale(1)' }}>
-        <WatchImage p={p} className="h-full w-full" />
+        <WatchImage p={p} eager sizes="(min-width: 1024px) 1000px, 100vw" className="h-full w-full" />
       </div>
     </div>
   );
