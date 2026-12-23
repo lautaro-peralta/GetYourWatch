@@ -1,32 +1,31 @@
-import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { onIdle } from '../../lib/idle';
+import { scrolling, watchFrames } from '../../lib/motion-budget';
 
-/* Monta lo decorativo recién cuando la página ya cargó y está libre. Con
-   `near`, además espera a que falte poco para que entre en pantalla. */
-export default function Deferred({ children, near = false }: { children: ReactNode; near?: boolean }) {
-  const mark = useRef<HTMLSpanElement>(null);
+// De a uno: compilar un shader frena la GPU, y varios juntos (o en pleno scroll) se notan.
+let turn = Promise.resolve();
+const pause = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+
+/* Monta lo decorativo cuando la página ya cargó y está libre, por turnos y nunca en medio de un scroll. */
+export default function Deferred({ children }: { children: ReactNode }) {
   const [on, setOn] = useState(false);
 
   useEffect(() => {
-    let io: IntersectionObserver | undefined;
+    let live = true;
     const cancel = onIdle(() => {
-      const box = mark.current?.parentElement;
-      if (!near || !box) return setOn(true);
-      io = new IntersectionObserver(
-        entries => {
-          if (!entries.some(e => e.isIntersecting)) return;
-          io?.disconnect();
-          setOn(true);
-        },
-        { rootMargin: '400px' },
-      );
-      io.observe(box);
+      watchFrames();
+      turn = turn.then(async () => {
+        while (live && scrolling()) await pause(120);
+        if (!live) return;
+        setOn(true);
+        await pause(150);
+      });
     });
     return () => {
+      live = false;
       cancel();
-      io?.disconnect();
     };
-  }, [near]);
+  }, []);
 
-  return on ? <Suspense fallback={null}>{children}</Suspense> : <span ref={mark} hidden />;
+  return on ? <Suspense fallback={null}>{children}</Suspense> : null;
 }

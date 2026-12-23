@@ -126,12 +126,12 @@ export default function Home() {
       {/* CTA CROMADO */}
       <section className="relative mx-auto mt-28 max-w-6xl overflow-hidden rounded-[2rem] px-5" style={{ height: 380 }}>
         <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
-          <Deferred near>
+          <Deferred>
             <LiquidChrome color="#b9bcc4" speed={calm ? 0 : 0.15} amplitude={0.25} interactive={!calm} />
           </Deferred>
         </div>
         <div className="pointer-events-none relative grid h-full place-items-center">
-          <div className="glass pointer-events-auto max-w-lg rounded-3xl p-8 text-center">
+          <div className="glass glass-blur pointer-events-auto max-w-lg rounded-3xl p-8 text-center">
             <h2 className="font-display text-3xl">¿No sabés cuál elegir?</h2>
             <p className="mt-3 text-chrome-300">
               Contanos para qué lo querés y cuánto querés gastar. Te mandamos dos o tres opciones con fotos reales.

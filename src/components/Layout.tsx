@@ -54,7 +54,8 @@ export default function Layout() {
           mouseInfluence={0.06}
           cursorShadow={false}
           clickPulse={false}
-          noiseAmount={0.04}
+          noiseAmount={0}
+          maxDevicePixelRatio={0.4}
         /></Deferred>
       </div>
       <div className="grain" aria-hidden="true" />
@@ -75,7 +76,7 @@ export default function Layout() {
       </main>
       <Footer />
       <div className="hidden lg:block">
-        <GradualBlur target="page" position="bottom" height="5rem" strength={1.5} layers={5} curve="bezier" zIndex={30} />
+        <GradualBlur target="page" position="bottom" height="5rem" strength={1.5} layers={3} curve="bezier" zIndex={30} />
       </div>
       <Deferred><HoverChrome /></Deferred>
       <WhatsAppButton />
@@ -86,7 +87,7 @@ export default function Layout() {
         {toast && (
           <m.div
             role="status"
-            className="glass fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full px-5 py-2.5 text-sm"
+            className="glass glass-blur fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full px-5 py-2.5 text-sm"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}

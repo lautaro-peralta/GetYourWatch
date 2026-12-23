@@ -98,7 +98,7 @@ export default function AccountModal() {
             aria-modal="true"
             aria-label="Tu cuenta"
             onClick={e => e.stopPropagation()}
-            className="glass w-full max-w-md rounded-3xl p-6"
+            className="glass glass-blur w-full max-w-md rounded-3xl p-6"
             initial={{ y: 24, scale: 0.97 }}
             animate={{ y: 0, scale: 1 }}
             exit={{ y: 24, scale: 0.97 }}

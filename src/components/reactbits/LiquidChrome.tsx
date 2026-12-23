@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { resting, scrolling } from '../../lib/motion-budget';
 
 export interface LiquidChromeProps {
   color?: string | number[];
@@ -413,6 +414,7 @@ const LiquidChrome = ({
     let time = Math.random() * 40;
     let presence = settingsRef.current.intro && !reduced && generation === 0 ? 0 : 1;
     let energy = 0;
+    let drawn = false;
     let accumulator = 0;
     let raf = 0;
     let last = 0;
@@ -532,6 +534,12 @@ const LiquidChrome = ({
     const frame = (now: number) => {
       raf = 0;
       if (lost) return;
+      // GYW: quieto mientras se scrollea o si el equipo no llega (ver motion-budget.ts)
+      if (presence < 1 && scrolling()) presence = 1;
+      if (drawn && presence >= 1 && !strokes.length && energy <= 0.002 && resting()) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const s = settingsRef.current;
       const dt = clamp((now - last) / 1000 || 0, 0, 0.05);
       last = Math.max(last, now);
@@ -560,6 +568,7 @@ const LiquidChrome = ({
         }
       }
       render(s);
+      drawn = true;
 
       const settling =
         Math.abs(view.vyaw) + Math.abs(view.vpitch) > 1e-4 ||

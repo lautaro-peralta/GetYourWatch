@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { resting, scrolling } from '../../lib/motion-budget';
 
 export interface MetallicPaintProps {
   imageSrc?: string;
@@ -844,8 +845,12 @@ export default function MetallicPaint({
       state.raf = 0;
       if (!state.alive) return;
       const s = settingsRef.current;
-      // GYW: 30 fps en reposo; al inclinarlo con el mouse vuelve a la tasa de la pantalla
-      if (state.last && now - state.last < 30 && state.reveal === 1 && !state.targetX && !state.targetY) {
+      // GYW: 30 fps en reposo (al inclinarlo con el mouse, la tasa de la pantalla) y quieto
+      // mientras se scrollea o si el equipo no llega (ver motion-budget.ts)
+      // La entrada animada se saltea si aparece en pleno scroll: un solo dibujo, ya terminado.
+      if (state.reveal < 1 && !state.pending && scrolling()) state.reveal = 1;
+      const idle = !state.targetX && !state.targetY && now - state.last < 30;
+      if (state.last && state.reveal === 1 && !state.pending && (idle || resting())) {
         state.raf = requestAnimationFrame(frame);
         return;
       }

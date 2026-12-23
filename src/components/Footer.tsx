@@ -10,7 +10,7 @@ export default function Footer() {
   return (
     <footer className="relative z-10 mt-32 border-t border-white/10">
       <div className="mx-auto h-40 max-w-6xl sm:h-56" aria-hidden="true">
-        <Deferred near><MetallicPaint text="GYW" fontFamily="Outfit Variable, sans-serif" fontWeight={600} scale={0.75} speed={0.6} density={2.4} dispersion={0.15} paused={cartOpen || accountOpen} /></Deferred>
+        <Deferred><MetallicPaint text="GYW" fontFamily="Outfit Variable, sans-serif" fontWeight={600} scale={0.75} speed={0.6} density={2.4} dispersion={0.15} paused={cartOpen || accountOpen} /></Deferred>
       </div>
       <div className="mx-auto grid max-w-6xl items-center gap-8 px-6 pb-12 text-center text-sm text-chrome-400 sm:grid-cols-3 sm:text-left">
         <div>

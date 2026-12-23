@@ -19,7 +19,7 @@ export default function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6">
-      <nav className="glass mx-auto flex max-w-6xl items-center justify-between rounded-full py-2 pl-2 pr-2 sm:pl-3">
+      <nav className="glass glass-blur mx-auto flex max-w-6xl items-center justify-between rounded-full py-2 pl-2 pr-2 sm:pl-3">
         <NavLink to="/" className="flex items-center gap-2.5" aria-label="GetYourWatch, inicio">
           <img src="./img/r/logo-108.webp" alt="" width={36} height={36} className="h-9 w-9 rounded-full ring-1 ring-white/25" />
           <span className="hidden font-display text-lg font-medium tracking-tight text-chrome-100 sm:block">
@@ -110,7 +110,7 @@ export default function Navbar() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -8, scale: 0.98 }}
           transition={{ duration: 0.25, ease: [0.22, 0.8, 0.24, 1] }}
-          className="glass mx-auto mt-2 max-w-6xl origin-top rounded-3xl p-2 md:hidden"
+          className="glass glass-blur mx-auto mt-2 max-w-6xl origin-top rounded-3xl p-2 md:hidden"
         >
           {links.map(l => (
             <NavLink

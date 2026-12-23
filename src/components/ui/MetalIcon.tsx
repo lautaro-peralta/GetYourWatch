@@ -22,7 +22,7 @@ export default function MetalIcon({ icon: Icon, paused = false, className = '' }
       <span ref={holder} className="hidden">
         <Icon width={240} height={240} strokeWidth={2.6} />
       </span>
-      <Deferred near>
+      <Deferred>
         {src && <MetallicPaint imageSrc={src} resolution={512} scale={0.9} speed={0.5} density={2.2} dispersion={0.12} mouseTilt={0.3} paused={paused} />}
       </Deferred>
     </div>

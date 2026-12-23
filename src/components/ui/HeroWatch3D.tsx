@@ -81,7 +81,7 @@ export default function HeroWatch3D() {
 
         {/* 3 · Cartel con el nombre */}
         <m.div
-          className="glass absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl px-4 py-3"
+          className="glass glass-blur absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-2xl px-4 py-3"
           style={{ x: label.x, y: labelY, boxShadow: labelShadow }}
         >
           <div>

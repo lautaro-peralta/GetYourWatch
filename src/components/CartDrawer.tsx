@@ -94,7 +94,7 @@ export default function CartDrawer() {
           <m.aside
             role="dialog"
             aria-label="Carrito"
-            className="glass fixed inset-y-2 right-2 z-50 flex w-[min(420px,calc(100%-1rem))] flex-col rounded-3xl p-5"
+            className="glass glass-blur fixed inset-y-2 right-2 z-50 flex w-[min(420px,calc(100%-1rem))] flex-col rounded-3xl p-5"
             initial={{ x: '110%' }}
             animate={{ x: 0 }}
             exit={{ x: '110%' }}

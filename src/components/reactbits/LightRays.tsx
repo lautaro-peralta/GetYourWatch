@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { resting } from '../../lib/motion-budget';
 
 export type RaysOrigin =
   | 'top-center'
@@ -356,7 +357,7 @@ const LightRays = ({
     intro,
     light: lightMode,
     opacity: clamp(opacity, 0, 1),
-    maxRatio: clamp(maxDevicePixelRatio, 0.5, 3)
+    maxRatio: clamp(maxDevicePixelRatio, 0.25, 3) // GYW: el original no baja de 0.5
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -436,7 +437,7 @@ const LightRays = ({
       if (lost) return;
       const s = settingsRef.current;
       // GYW: es un fondo lento a pantalla completa; 30 fps se ven igual y usan la mitad de GPU
-      if (opening >= 1 && now - last < 30) {
+      if (opening >= 1 && (now - last < 30 || resting())) {
         raf = requestAnimationFrame(frame);
         return;
       }
