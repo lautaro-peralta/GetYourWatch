@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { need } from './need';
 
 // Se configura con VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY (.env.local).
 // Sin esas variables el sitio funciona en modo demo, con datos en el navegador.
@@ -49,9 +50,11 @@ if (typeof window !== 'undefined' && /[#&](access_token|error)=/.test(location.h
         : 'No pudimos usar ese link. Pedí uno nuevo desde «¿Olvidaste tu contraseña?».';
 }
 
+const loadSdk = need(() => import('@supabase/supabase-js'));
+
 /** Manda el mail de "olvidé mi contraseña" (ver recoveryTokens). */
 export async function sendRecoveryEmail(email: string, captchaToken?: string) {
-  const { createClient } = await import('@supabase/supabase-js');
+  const { createClient } = await loadSdk();
   const c = createClient(url!, key!, {
     auth: { flowType: 'implicit', persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'gyw-recovery' },
   });
@@ -98,7 +101,7 @@ function handleEmailLink(sb: SupabaseClient) {
    sesión guardada, se vuelve de un mail, o se abre la cuenta o el carrito). */
 let client: Promise<SupabaseClient> | null = null;
 export function getSupabase() {
-  client ??= import('@supabase/supabase-js').then(
+  client ??= loadSdk().then(
     ({ createClient }) => {
       const sb = createClient(url!, key!, {
         // PKCE: el enlace del mail vuelve con ?code=, que no choca con las rutas #/ del sitio.

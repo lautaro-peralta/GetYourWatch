@@ -32,13 +32,14 @@ rmSync(new URL(href, dist));
 // para ver la página y en una conexión lenta les quitaría ancho de banda. En otra ruta
 // (#/tienda...) se oculta el Inicio y el JS baja ya mismo. Un toque en un botón antes de tiempo
 // adelanta el JS y queda anotado en __tap; src/main.tsx lo repite cuando ya hay quien responda.
+// Si justo se publicó otra versión y ese JS ya no está, recarga una vez (igual que src/lib/need.ts).
 const [entry, main] = must(html.match(/<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>/), 'falta el JS');
 const preloads = [...html.matchAll(/\s*<link rel="modulepreload"[^>]*href="([^"]+)"[^>]*>/g)];
 for (const [tag] of preloads) html = swap(html, tag, '');
 html = swap(html, entry, '');
 const urls = [main, ...preloads.map(m => m[1])];
 const home = asset(/^Home-.*\.js$/);
-const boot = `(function(d,h){var on;function go(){if(on)return;on=1;${JSON.stringify(urls)}.concat(h?${JSON.stringify(home)}:[]).forEach(function(u){var l=d.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=u;d.head.append(l)});var s=d.createElement('script');s.type='module';s.crossOrigin='';s.src=${JSON.stringify(main)};d.head.append(s)}if(h){addEventListener('load',go);window.__tap=function(e){__tap.on=e.target.closest('button');go()};d.addEventListener('click',__tap,true)}else{d.documentElement.classList.add('other-route');go()}})(document,/^#?\\/?$/.test(location.hash))`;
+const boot = `(function(d,h){var on;function go(){if(on)return;on=1;${JSON.stringify(urls)}.concat(h?${JSON.stringify(home)}:[]).forEach(function(u){var l=d.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=u;d.head.append(l)});var s=d.createElement('script');s.type='module';s.crossOrigin='';s.src=${JSON.stringify(main)};s.onerror=miss;d.head.append(s)}function miss(){var k='gyw.reload',m=sessionStorage;if(Date.now()-m[k]<6e4)return;fetch('./',{method:'HEAD',cache:'no-store'}).then(function(){m[k]=Date.now();location.reload()})}if(h){addEventListener('load',go);window.__tap=function(e){__tap.on=e.target.closest('button');go()};d.addEventListener('click',__tap,true)}else{d.documentElement.classList.add('other-route');go()}})(document,/^#?\\/?$/.test(location.hash))`;
 const head = [
   `<script>${boot}</script>`,
   '<style>.other-route #root{visibility:hidden}</style>',
