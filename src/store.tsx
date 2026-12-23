@@ -51,6 +51,7 @@ interface Backend {
   /** Prepara la conexión cuando se está por necesitar (cuenta o carrito). */
   warmUp: () => void;
   products: Product[];
+  loadProducts: () => void;
   featuredIds: string[];
   toggleFeatured: (id: string) => void;
   user: User | null;
@@ -199,9 +200,9 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
 
   const loadProducts = useCallback(async () => {
     try {
-      // Con sesión va por el cliente: el admin ve también los relojes inactivos.
+      // Un admin puede leer también los ocultos: acá no, para que vea la tienda igual que un cliente.
       const rows = conn.current
-        ? (await (await conn.current).from('products').select('*').order('sort').throwOnError()).data
+        ? (await (await conn.current).from('products').select('*').eq('active', true).order('sort').throwOnError()).data
         : await fetchPublicProducts();
       if (rows) setProducts((rows as ProductRow[]).map(fromRow));
     } catch {
@@ -236,6 +237,7 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
   return {
     warmUp: () => void connect().catch(() => {}),
     products,
+    loadProducts,
     featuredIds: products.filter(p => p.featured).map(p => p.id),
     toggleFeatured: async id => {
       const p = products.find(x => x.id === id);
@@ -418,6 +420,7 @@ function useDemoBackend(): Backend {
   return {
     warmUp: () => {},
     products: PRODUCTS,
+    loadProducts: () => {},
     featuredIds,
     toggleFeatured: id => setFeatured(f => (f.includes(id) ? f.filter(x => x !== id) : [...f, id])),
     user,

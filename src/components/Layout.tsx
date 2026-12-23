@@ -66,7 +66,7 @@ export default function Layout() {
         <i />
         <i />
       </div>
-      <WhatsAppButton />
+      {!pathname.startsWith('/panel') && <WhatsAppButton />}
       <Suspense fallback={null}>{used.cart && <CartDrawer />}</Suspense>
       <Suspense fallback={null}>{used.account && <AccountModal />}</Suspense>
 
