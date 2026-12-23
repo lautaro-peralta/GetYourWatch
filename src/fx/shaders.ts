@@ -76,7 +76,7 @@ void main() {
   float fog = 0.65 * valueNoise(drift * vec2(3.0, 1.0)) + 0.35 * valueNoise(drift * vec2(7.0, 2.3) + 4.1);
   rayLight *= mix(1.0, 0.25 + 1.2 * fog, 0.25);
 
-  // 0.98: brillo medio del ruido que tenía el original; el grano visible lo pone grain.webp.
+  // 0.98: brillo medio del ruido que tenía el original; el grano visible va pintado en el contenido (index.css).
   float light = (rayLight + glowLight) * reveal * 0.98;
   float near = clamp(1.2 - distance / uSize.y, 0.0, 1.0);
   vec3 hue = (vec3(0.1, 0.3, 0.5) + near * vec3(0.8, 0.6, 0.5)) * vec3(0.902, 0.914, 0.941);
