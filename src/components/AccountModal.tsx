@@ -10,7 +10,7 @@ import Turnstile, { TURNSTILE_SITE_KEY, type TurnstileHandle } from './Turnstile
 export default function AccountModal() {
   const {
     accountOpen, setAccountOpen, user, login, register, logout, backend, notify,
-    sendReset, recovering, updatePassword, endRecovery,
+    sendReset, recovering, updatePassword, endRecovery, linkError, clearLinkError,
   } = useStore();
   const [tab, setTab] = useState<'in' | 'up'>('in');
   const [forgot, setForgot] = useState(false);
@@ -25,6 +25,16 @@ export default function AccountModal() {
   useEffect(() => {
     if (recovering) setAccountOpen(true);
   }, [recovering, setAccountOpen]);
+
+  // Si el link del mail no sirvió, se abre la cuenta con el aviso y la opción de pedir otro.
+  useEffect(() => {
+    if (!linkError) return;
+    setAccountOpen(true);
+    setTab('in');
+    setError(null);
+    setInfo(linkError);
+    clearLinkError();
+  }, [linkError, clearLinkError, setAccountOpen]);
 
   const close = () => {
     setAccountOpen(false);

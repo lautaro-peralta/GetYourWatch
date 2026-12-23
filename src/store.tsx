@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { PRODUCTS, tierFor, type Product } from './data/catalog';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
-  clearRecovery, fetchPublicProducts, getSupabase, hasBackend, isRecoveryPending, maybeSignedIn, onRecovery,
+  clearLinkState, fetchPublicProducts, getLinkState, getSupabase, hasBackend, maybeSignedIn, onLinkState,
 } from './lib/supabase';
 
 /* Estado de la tienda. Con Supabase configurado (ver src/lib/supabase.ts) las
@@ -60,6 +60,9 @@ interface Backend {
   /* Olvidé mi contraseña: mail con link y, al volver, elegir una nueva */
   sendReset: (email: string, captchaToken?: string) => Promise<AuthResult>;
   recovering: boolean;
+  /* Aviso cuando un link del mail no se pudo usar (vencido, otro navegador) */
+  linkError: string | null;
+  clearLinkError: () => void;
   updatePassword: (password: string) => Promise<AuthResult>;
   endRecovery: () => void;
   customers: User[];
@@ -170,8 +173,8 @@ const authError = (msg: string) => AUTH_ERRORS.find(([re]) => re.test(msg))?.[1]
 function useSupabaseBackend(notify: (m: string) => void): Backend {
   const [products, setProducts] = useState<Product[]>(PRODUCTS);
   const [uid, setUid] = useState<string | null | undefined>(undefined); // undefined: todavía no se sabe
-  const [recovering, setRecovering] = useState(isRecoveryPending);
-  useEffect(() => onRecovery(() => setRecovering(true)), []);
+  const [link, setLink] = useState(getLinkState);
+  useEffect(() => onLinkState(() => setLink(getLinkState())), []);
   const [user, setUser] = useState<User | null>(null);
   const [customers, setCustomers] = useState<User[]>([]);
   const [promos, setPromos] = useState<Promo[]>([]);
@@ -278,9 +281,14 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
       });
       if (error) return { error: authError(error.message) };
       // Mismo mensaje exista o no la cuenta, para no revelar qué mails están registrados.
-      return { info: 'Si hay una cuenta con ese mail, te llega un link para elegir una contraseña nueva. Abrilo en este mismo navegador.' };
+      return { info: 'Si hay una cuenta con ese mail, te llega un link para elegir una contraseña nueva.' };
     },
-    recovering,
+    recovering: link.recovering,
+    linkError: link.error,
+    clearLinkError: () => {
+      clearLinkState({ error: null });
+      setLink(getLinkState());
+    },
     updatePassword: async password => {
       if (password.length < 8) return { error: 'La contraseña tiene que tener al menos 8 caracteres.' };
       const sb = await connect().catch(() => null);
@@ -289,8 +297,8 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
       return error ? { error: authError(error.message) } : {};
     },
     endRecovery: () => {
-      clearRecovery();
-      setRecovering(false);
+      clearLinkState({ recovering: false });
+      setLink(getLinkState());
     },
     customers,
     loadCustomers: async () => {
@@ -435,6 +443,8 @@ function useDemoBackend(): Backend {
     logout: async () => setSession(null),
     sendReset: async () => ({ info: 'En la demo no se mandan mails. Usá las cuentas de prueba (clave demo1234).' }),
     recovering: false,
+    linkError: null,
+    clearLinkError: () => {},
     updatePassword: async () => ({}),
     endRecovery: () => {},
     customers: users.map(toUser),

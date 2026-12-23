@@ -19,7 +19,7 @@ const HoverChrome = lazy(() => import('./ui/HoverChrome'));
 
 export default function Layout() {
   const { pathname } = useLocation();
-  const { toast, cartOpen, accountOpen, recovering } = useStore();
+  const { toast, cartOpen, accountOpen, recovering, linkError } = useStore();
   const calm = cartOpen || accountOpen; // con un cartel abierto, el fondo se queda quieto
   // La primera página ya viene pintada: ni fundido ni salto de scroll.
   const [seen, setSeen] = useState(pathname);
@@ -36,7 +36,7 @@ export default function Layout() {
   const [used, setUsed] = useState({ cart: false, account: false });
   if (cartOpen && !used.cart) setUsed({ ...used, cart: true });
   // Al volver del mail de recuperación también se monta: el modal se abre solo.
-  if ((accountOpen || recovering) && !used.account) setUsed({ ...used, account: true });
+  if ((accountOpen || recovering || linkError) && !used.account) setUsed({ ...used, account: true });
   useEffect(() => onIdle(() => void Promise.all([loadCart(), loadAccount()]).catch(() => {})), []);
 
   return (
