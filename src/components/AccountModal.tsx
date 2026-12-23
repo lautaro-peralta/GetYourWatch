@@ -28,7 +28,7 @@ export default function AccountModal() {
     const f = new FormData(e.currentTarget);
     setInfo(null);
     if (backend && TURNSTILE_SITE_KEY && !captcha) {
-      setError('Esperá un segundo: estamos comprobando que no seas un bot.');
+      setError('Estamos comprobando que no seas un bot. Si aparece un recuadro, marcalo y volvé a intentar.');
       return;
     }
     setBusy(true);
