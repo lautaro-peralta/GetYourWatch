@@ -267,7 +267,7 @@ export function Clientes() {
   const s = useStore();
   return (
     <Card title="Clientes con cuenta">
-      <Note>El nivel y su descuento salen de las compras. Las de la web se cuentan solas cuando el pedido queda pagado o entregado; acá sumá las que hizo por WhatsApp o en persona.</Note>
+      <Note>El nivel y su descuento salen de las compras. Los pedidos que hizo con su cuenta se cuentan solos al quedar pagados o entregados. Acá sumá únicamente las compras que hizo sin pedido en la web.</Note>
       <List>
         {s.customers.map(u => (
           <Item key={u.id} title={<>{u.name}{u.admin && <span className="text-chrome-400"> · admin</span>}</>} detail={`${u.email} · ${tierFor(u.purchases).name} · ${u.purchases} ${u.purchases === 1 ? 'compra' : 'compras'}`}>
