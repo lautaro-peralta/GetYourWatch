@@ -60,7 +60,7 @@ body {
    contenido. Los paneles que solo tienen los rayos detrás no lo llevan: ya son una mancha suave y
    desenfocarlos da la misma imagen. Los grandes, además, solo si el navegador dibuja con la placa de
    video (.fx-gpu, lo pone src/fx/stage.ts): sin ella cada cuadro tardaría demasiado. */
-.glass-blur, .fx-gpu .glass-panel, .fx-gpu .is-live + div > .glass-frost {
+.glass-blur, .fx-gpu .glass-panel {
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   backdrop-filter: blur(20px) saturate(140%);
 }
@@ -70,8 +70,9 @@ html:not(.fx-gpu) .glass-panel { background: linear-gradient(180deg, #19191e, #0
 /* Cartel sobre el reloj del hero: detrás solo asoma el final de la malla, que desenfocada es una mancha
    de luz. Va dibujada, y mover la tarjeta no recalcula nada. */
 .glass-lit { background: radial-gradient(34% 130% at 50% 0, rgba(255, 255, 255, 0.04), transparent), linear-gradient(180deg, #141419, #0a0a0c); }
-/* Sobre el cromo del cartel. Con la imagen fija alcanza una copia ya desenfocada. */
-html:not(.fx-gpu) .glass-frost, :not(.is-live) + div > .glass-frost { background: linear-gradient(180deg, rgba(28, 28, 34, 0.6), rgba(12, 12, 16, 0.55)), url(/img/fx/chrome-frost.webp) center / cover; }
+/* Sobre el cromo del cartel. En vivo, el desenfoque lo dibuja el mismo efecto (FROST en src/fx/shaders.ts);
+   con la imagen fija alcanza una copia ya desenfocada. */
+:not(.is-live) + div > .glass-frost { background: linear-gradient(180deg, rgba(28, 28, 34, 0.6), rgba(12, 12, 16, 0.55)), url(/img/fx/chrome-frost.webp) center / cover; }
 
 /* Desenfoque gradual al pie de la pantalla: la segunda franja suma sobre la primera (4 y 16 px). Sin
    placa de video, un degradé al color del fondo. */
