@@ -38,6 +38,8 @@ const start = () => {
   // Desde acá los toques los atiende React.
   if (window.__tap) document.removeEventListener('click', window.__tap, true);
   if (root.firstElementChild && /^#?\/?$/.test(location.hash)) {
+    // Puede venir marcada como "otra ruta" si se entró con un link del mail (#access_token=…).
+    document.documentElement.classList.remove('other-route');
     // Como transición, React hidrata por partes y no traba el scroll ni los toques.
     return startTransition(() => void hydrateRoot(root, app));
   }

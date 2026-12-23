@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { PRODUCTS, tierFor, type Product } from './data/catalog';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
-  clearLinkState, fetchPublicProducts, getLinkState, getSupabase, hasBackend, maybeSignedIn, onLinkState,
+  clearLinkState, fetchPublicProducts, getLinkState, getSupabase, hasBackend, maybeSignedIn, onLinkState, sendRecoveryEmail,
 } from './lib/supabase';
 
 /* Estado de la tienda. Con Supabase configurado (ver src/lib/supabase.ts) las
@@ -273,12 +273,7 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
       await (await connect()).auth.signOut();
     },
     sendReset: async (email, captchaToken) => {
-      const sb = await connect().catch(() => null);
-      if (!sb) return { error: OFFLINE };
-      const { error } = await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-        redirectTo: location.origin + location.pathname,
-        captchaToken,
-      });
+      const { error } = await sendRecoveryEmail(email.trim().toLowerCase(), captchaToken).catch(() => ({ error: { message: 'network' } }));
       if (error) return { error: authError(error.message) };
       // Mismo mensaje exista o no la cuenta, para no revelar qué mails están registrados.
       return { info: 'Si hay una cuenta con ese mail, te llega un link para elegir una contraseña nueva.' };

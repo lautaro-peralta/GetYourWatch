@@ -30,9 +30,49 @@ export const onLinkState = (fn: () => void) => {
   };
 };
 
+/* Recuperar contraseña sin depender del navegador: el pedido sale con flujo "implicit",
+   así el link del mail vuelve con #access_token=…&type=recovery y sirve en cualquier
+   navegador (con PKCE solo funcionaba en el mismo). Ese hash choca con las rutas #/,
+   así que se lee y se limpia acá, antes de que arranque React. */
+type Tokens = { access_token: string; refresh_token: string };
+let recoveryTokens: Tokens | null = null;
+if (typeof window !== 'undefined' && /[#&](access_token|error)=/.test(location.hash)) {
+  const h = new URLSearchParams(location.hash.replace(/^#\/?/, ''));
+  history.replaceState(null, '', location.pathname + location.search + '#/');
+  const access_token = h.get('access_token');
+  const refresh_token = h.get('refresh_token');
+  if (h.get('type') === 'recovery' && access_token && refresh_token) recoveryTokens = { access_token, refresh_token };
+  else if (h.get('error'))
+    linkState.error =
+      h.get('error_code') === 'otp_expired'
+        ? 'El link venció o ya se usó. Pedí uno nuevo desde «¿Olvidaste tu contraseña?».'
+        : 'No pudimos usar ese link. Pedí uno nuevo desde «¿Olvidaste tu contraseña?».';
+}
+
+/** Manda el mail de "olvidé mi contraseña" (ver recoveryTokens). */
+export async function sendRecoveryEmail(email: string, captchaToken?: string) {
+  const { createClient } = await import('@supabase/supabase-js');
+  const c = createClient(url!, key!, {
+    auth: { flowType: 'implicit', persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'gyw-recovery' },
+  });
+  return c.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname, captchaToken });
+}
+
 const storageKey = () => `sb-${new URL(url!).hostname.split('.')[0]}-auth-token`;
 
 function handleEmailLink(sb: SupabaseClient) {
+  if (recoveryTokens) {
+    const tokens = recoveryTokens;
+    recoveryTokens = null;
+    sb.auth.setSession(tokens).then(({ error }) => {
+      setLink(
+        error
+          ? { error: 'El link venció o ya se usó. Pedí uno nuevo desde «¿Olvidaste tu contraseña?».' }
+          : { recovering: true },
+      );
+    });
+    return;
+  }
   const params = new URLSearchParams(location.search);
   const cleanUrl = () => history.replaceState(null, '', location.pathname + location.hash);
   const tokenHash = params.get('token_hash');
@@ -82,7 +122,7 @@ export function getSupabase() {
 /** ¿Puede haber alguien con la sesión iniciada? (la clave es la que usa supabase-js por defecto) */
 export function maybeSignedIn() {
   const params = new URLSearchParams(location.search);
-  if (params.has('code') || params.has('token_hash')) return true;
+  if (recoveryTokens || params.has('code') || params.has('token_hash')) return true;
   try {
     return localStorage.getItem(storageKey()) !== null;
   } catch {
