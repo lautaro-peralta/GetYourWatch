@@ -159,6 +159,37 @@ html:not(.fx-gpu) .edge-blur { background: linear-gradient(to top, #050507, tran
   pointer-events: none;
 }
 
+/* Algo abierto por delante (src/lib/overlay.ts): la página no se mueve. */
+html.is-covered { overflow: hidden; }
+html.is-covered :is(.glint, .glint > *, .fx-drift) { animation-play-state: paused; }
+
+/* Lista de opciones (SlideList): el resaltado viaja de una a otra detrás del texto. */
+.slide-light {
+  position: absolute; left: 0; right: 0; top: 0; border-radius: 0.875rem; opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, #f7f7f9, #dcdce1);
+  transition: transform 200ms cubic-bezier(0.2, 0.9, 0.25, 1.1), height 200ms cubic-bezier(0.2, 0.9, 0.25, 1), opacity 140ms ease;
+}
+.slide-item { position: relative; border-radius: 0.875rem; color: var(--color-chrome-300); cursor: pointer; transition: color 140ms ease, background-color 140ms ease; -webkit-touch-callout: none; }
+.slide-item > :first-child { transition: transform 200ms cubic-bezier(0.2, 0.9, 0.25, 1.1); }
+.slide-item[data-on] { color: #08080b; background-color: transparent; }
+.slide-item[data-on] > :first-child { transform: translateX(4px); }
+/* El borde de adentro de la lista no lo pisa el resaltado. */
+.pop .slide-light { left: 0.375rem; right: 0.375rem; }
+
+/* Desplegable (Select): sale desde su botón. */
+.pop {
+  position: fixed; inset: auto; margin: 0; padding: 0; min-width: 11rem; max-width: calc(100vw - 1rem); overflow: hidden; border: 0; border-radius: 1.25rem;
+  color: var(--color-chrome-100); font-size: 0.875rem; background: linear-gradient(180deg, #1d1d23, #111116);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 24px 60px -12px rgba(0, 0, 0, 0.85);
+  animation: pop-in 180ms cubic-bezier(0.2, 0.9, 0.3, 1.1); transition: opacity 120ms ease;
+}
+.pop::backdrop { background: rgba(0, 0, 0, 0.45); animation: fade-in 160ms ease; transition: opacity 120ms ease; }
+.pop[data-out], .pop[data-out]::backdrop { opacity: 0; }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96, 0.9); } }
+.panel-in { animation: panel-in 220ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.panel-in::backdrop { animation: fade-in 200ms ease; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+
 /* Botones: un solo sistema, minimalista estilo Apple con identidad cromada.
    Forma de píldora, tipografía media, sin sombras externas.
    Al pasar el mouse: el botón se vuelve cromo líquido.

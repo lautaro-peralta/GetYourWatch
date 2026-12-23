@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ImageUp, Plus, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import Select from '../components/ui/Select';
 import { tierFor } from '../data/catalog';
 import { getSupabase } from '../lib/supabase';
 import { useStore, type OrderStatus } from '../store';
@@ -45,14 +46,13 @@ export function Pedidos({ data, open }: { data: AdminData | null; open: (o: Open
                     Cargar venta{o.items.length > 1 && ` ${find(id)?.ref ?? id}`}
                   </button>
                 ))}
-                <select
+                <Select
                   value={o.status}
-                  onChange={e => s.setOrderStatus(o.id, e.target.value as OrderStatus)}
-                  aria-label={`Estado del pedido ${o.id}`}
-                  className="rounded-full bg-white/5 px-3 py-2 text-xs text-chrome-100 ring-1 ring-white/10 outline-none focus:ring-white/40"
-                >
-                  {STATUSES.map(st => <option key={st} value={st} className="bg-carbon-950">{cap(st)}</option>)}
-                </select>
+                  onChange={v => s.setOrderStatus(o.id, v as OrderStatus)}
+                  label={`Estado del pedido ${o.id}`}
+                  options={STATUSES.map(st => [st, cap(st)] as const)}
+                  className="rounded-full bg-white/5 px-3 py-2 text-xs text-chrome-100 ring-1 ring-white/10"
+                />
               </Item>
             );
           })}

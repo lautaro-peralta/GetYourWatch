@@ -3,6 +3,7 @@ import { AnimatePresence } from 'motion/react';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useOverlay } from '../lib/overlay';
 import { useStore } from '../store';
 import { tierFor, TIERS } from '../data/catalog';
 import Turnstile, { TURNSTILE_SITE_KEY, type TurnstileHandle } from './Turnstile';
@@ -43,6 +44,7 @@ export default function AccountModal() {
     setForgot(false);
     if (recovering) endRecovery();
   };
+  useOverlay(accountOpen, 'sheet', close);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -99,7 +101,7 @@ export default function AccountModal() {
       {accountOpen && (
         <m.div
           key="account"
-          className="veil fixed inset-0 z-50 grid place-items-center p-4"
+          className="veil fixed inset-0 z-50 grid place-items-center overflow-y-auto overscroll-contain p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -119,7 +121,7 @@ export default function AccountModal() {
               <h2 className="font-display text-xl">
                 {view === 'recover' ? 'Contraseña nueva' : user ? `Hola, ${user.name.split(' ')[0]}` : 'Tu cuenta'}
               </h2>
-              <button onClick={close} aria-label="Cerrar" className="rounded-full p-2 hover:bg-white/10">
+              <button data-first onClick={close} aria-label="Cerrar" className="rounded-full p-2 hover:bg-white/10">
                 <X className="h-5 w-5" />
               </button>
             </div>

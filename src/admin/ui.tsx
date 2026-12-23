@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import Select from '../components/ui/Select';
+import { useOverlay } from '../lib/overlay';
 
 const INPUT = 'w-full min-w-0 rounded-xl bg-white/5 px-3 py-2.5 text-base text-chrome-100 ring-1 ring-white/10 outline-none transition focus:ring-white/40';
 
@@ -79,6 +81,7 @@ export function Filters<T extends string>({ value, options, onChange }: { value:
 
 export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
+  useOverlay(true, 'dialog');
   useEffect(() => {
     const d = ref.current;
     d?.showModal();
@@ -92,7 +95,8 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
         e.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[92dvh] w-[min(38rem,calc(100vw-1rem))] overflow-y-auto overscroll-contain rounded-3xl bg-carbon-800 p-5 text-chrome-100 ring-1 ring-white/15 backdrop:bg-black/75 sm:p-6"
+      onClose={() => !ref.current?.open && onClose()}
+      className="panel-in m-auto max-h-[92dvh] w-[min(38rem,calc(100vw-1rem))] overflow-y-auto overscroll-contain rounded-3xl bg-carbon-800 p-5 text-chrome-100 ring-1 ring-white/15 backdrop:bg-black/75 sm:p-6"
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="font-display text-2xl">{title}</h2>
@@ -111,7 +115,7 @@ export interface Field {
   name: string;
   label: string;
   type?: 'text' | 'number' | 'date' | 'check' | 'area' | 'select';
-  /** Opciones de un select ([valor, texto]) o sugerencias de un texto. */
+  /** Opciones de un select ([valor, texto]) o respuestas rápidas de un texto: se tocan y lo completan. */
   options?: (string | [string, string])[];
   required?: boolean;
   hint?: string;
@@ -197,9 +201,15 @@ export function Form({ fields, initial, submit = 'Guardar', onSave, onDelete, ch
               {f.label}{!f.required && f.type !== 'select' && <span className="text-chrome-500"> (opcional)</span>}
             </label>
             {f.type === 'select' ? (
-              <select {...common} className={`${INPUT} [&>option]:bg-carbon-800`}>
-                {(f.options ?? []).map(o => (typeof o === 'string' ? [o, o] : o)).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select>
+              <Select
+                id={common.id}
+                label={f.label}
+                value={common.value}
+                options={(f.options ?? []).map(o => (typeof o === 'string' ? [o, o] : o))}
+                onChange={v => setValues(old => ({ ...old, [f.name]: v }))}
+                describedBy={common['aria-describedby']}
+                className={INPUT}
+              />
             ) : f.type === 'area' ? (
               <textarea {...common} rows={f.name === 'notes' ? 2 : 4} className={INPUT} />
             ) : (
@@ -208,11 +218,24 @@ export function Form({ fields, initial, submit = 'Guardar', onSave, onDelete, ch
                   {...common}
                   type={f.type ?? 'text'}
                   {...(f.type === 'number' ? { step: 'any', min: 0, inputMode: 'decimal' as const } : {})}
-                  list={f.options && `l-${f.name}`}
                   autoComplete="off"
                   className={INPUT}
                 />
-                {f.options && <datalist id={`l-${f.name}`}>{f.options.map(o => <option key={String(o)} value={String(o)} />)}</datalist>}
+                {f.options && f.options.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {f.options.slice(0, 6).map(o => String(o)).map(o => (
+                      <button
+                        key={o}
+                        type="button"
+                        aria-pressed={values[f.name] === o}
+                        onClick={() => setValues(v => ({ ...v, [f.name]: o }))}
+                        className={`rounded-full px-3 py-1.5 text-xs transition duration-200 active:scale-95 ${values[f.name] === o ? 'bg-chrome-100 text-carbon-950' : 'bg-white/5 text-chrome-300 hover:bg-white/10'}`}
+                      >
+                        {o}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </>
             )}
             {hint}

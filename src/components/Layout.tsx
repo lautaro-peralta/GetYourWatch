@@ -4,7 +4,7 @@ import { AnimatePresence } from 'motion/react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { onIdle } from '../lib/idle';
 import { RAYS } from '../fx/specs';
-import { setCalm } from '../fx/stage';
+import { useInert } from '../lib/overlay';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import Fx from './ui/Fx';
@@ -38,35 +38,38 @@ export default function Layout() {
   if ((accountOpen || recovering || linkError) && !used.account) setUsed({ ...used, account: true });
   useEffect(() => onIdle(() => void Promise.all([loadCart(), loadAccount()]).catch(() => {})), []);
 
-  // Con el carrito o la cuenta abiertos nada se mueve detrás.
-  const calm = cartOpen || accountOpen;
-  useEffect(() => setCalm(calm), [calm]);
+  // Con algo abierto por delante, lo de atrás no recibe toques, foco ni teclado (src/lib/overlay.ts).
+  const inert = useInert();
 
   return (
     <>
       <Fx spec={RAYS} now className="fx-bg" />
       <HoverChrome />
 
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-black">
-        Ir al contenido
-      </a>
-      <Navbar />
-      <main id="main" className="relative z-10">
-        <m.div
-          key={pathname}
-          initial={moved ? { opacity: 0, y: 12 } : false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
-        >
-          <Outlet />
-        </m.div>
-      </main>
-      <Footer />
-      <div className="edge-blur max-lg:hidden" aria-hidden="true">
-        <i />
-        <i />
+      <div inert={inert.bar}>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-black">
+          Ir al contenido
+        </a>
+        <Navbar />
       </div>
-      {!pathname.startsWith('/panel') && <WhatsAppButton />}
+      <div inert={inert.page}>
+        <main id="main" className="relative z-10">
+          <m.div
+            key={pathname}
+            initial={moved ? { opacity: 0, y: 12 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
+          >
+            <Outlet />
+          </m.div>
+        </main>
+        <Footer />
+        <div className="edge-blur max-lg:hidden" aria-hidden="true">
+          <i />
+          <i />
+        </div>
+        {!pathname.startsWith('/panel') && <WhatsAppButton />}
+      </div>
       <Suspense fallback={null}>{used.cart && <CartDrawer />}</Suspense>
       <Suspense fallback={null}>{used.account && <AccountModal />}</Suspense>
 

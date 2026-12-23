@@ -2,6 +2,7 @@ import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
 import { X, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useOverlay } from '../lib/overlay';
 import { usd, useStore, type Quote } from '../store';
 import WatchImage from './ui/WatchImage';
 import { WHATSAPP_URL } from '../data/catalog';
@@ -12,6 +13,8 @@ export default function CartDrawer() {
   const [applied, setApplied] = useState<string | null>(null);
   const [q, setQ] = useState<Quote | null>(null);
   const [sending, setSending] = useState(false);
+
+  useOverlay(cartOpen, 'sheet', () => setCartOpen(false));
 
   const items = products.filter(p => cart.includes(p.id));
   const key = cart.join(',');
@@ -94,6 +97,7 @@ export default function CartDrawer() {
           />
           <m.aside
             role="dialog"
+            aria-modal="true"
             aria-label="Carrito"
             className="glass glass-panel fixed inset-y-2 right-2 z-50 flex w-[min(420px,calc(100%-1rem))] flex-col rounded-3xl p-5"
             initial={{ x: '110%' }}
@@ -103,12 +107,12 @@ export default function CartDrawer() {
           >
             <div className="flex items-center justify-between">
               <h2 className="font-display text-xl">Tu carrito</h2>
-              <button onClick={() => setCartOpen(false)} aria-label="Cerrar" className="rounded-full p-2 hover:bg-white/10">
+              <button data-first onClick={() => setCartOpen(false)} aria-label="Cerrar" className="rounded-full p-2 hover:bg-white/10">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="-mx-1 mt-4 flex-1 space-y-2 overflow-y-auto px-1">
+            <div className="-mx-1 mt-4 flex-1 space-y-2 overflow-y-auto overscroll-contain px-1">
               <AnimatePresence initial={false}>
               {items.length === 0 && (
                 <m.p
