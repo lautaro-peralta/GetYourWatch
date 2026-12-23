@@ -26,7 +26,7 @@ export default function CartDrawer() {
     return () => {
       live = false;
     };
-  }, [cartOpen, key, applied, user?.id, user?.months]);
+  }, [cartOpen, key, applied, user?.id, user?.purchases]);
 
   const subtotal = q?.subtotal ?? items.reduce((a, p) => a + p.price, 0);
   const pct = q?.pct ?? 0;

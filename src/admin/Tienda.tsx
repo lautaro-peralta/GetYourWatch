@@ -267,11 +267,11 @@ export function Clientes() {
   const s = useStore();
   return (
     <Card title="Clientes con cuenta">
-      <Note>El nivel y su descuento salen de los meses que tiene la cuenta. Si los cambiás, cambia el descuento de ese cliente.</Note>
+      <Note>El nivel y su descuento salen de las compras. Las de la web se cuentan solas cuando el pedido queda pagado o entregado; acá sumá las que hizo por WhatsApp o en persona.</Note>
       <List>
         {s.customers.map(u => (
-          <Item key={u.id} title={<>{u.name}{u.admin && <span className="text-chrome-400"> · admin</span>}</>} detail={`${u.email} · ${tierFor(u.months).name} · ${u.purchases} ${u.purchases === 1 ? 'compra' : 'compras'}`}>
-            <Months key={u.months} value={u.months} name={u.name} onSave={m => s.setUserMonths(u.id, m)} />
+          <Item key={u.id} title={<>{u.name}{u.admin && <span className="text-chrome-400"> · admin</span>}</>} detail={`${u.email} · ${tierFor(u.purchases).name} · ${u.purchases} ${u.purchases === 1 ? 'compra' : 'compras'}`}>
+            <Extra key={u.extraPurchases} value={u.extraPurchases} name={u.name} onSave={n => s.setExtraPurchases(u.id, n)} />
           </Item>
         ))}
       </List>
@@ -280,7 +280,7 @@ export function Clientes() {
 }
 
 /** Se guarda al salir del campo, no con cada tecla. */
-function Months({ value, name, onSave }: { value: number; name: string; onSave: (m: number) => void }) {
+function Extra({ value, name, onSave }: { value: number; name: string; onSave: (n: number) => void }) {
   const [text, setText] = useState(String(value));
   const save = () => {
     if (text === '' || Number(text) === value) setText(String(value));
@@ -288,12 +288,12 @@ function Months({ value, name, onSave }: { value: number; name: string; onSave: 
   };
   return (
     <label className="flex items-center gap-2 text-xs text-chrome-400">
-      Meses
+      Por fuera de la web
       <input
         type="number"
         min={0}
         value={text}
-        aria-label={`Meses de ${name}`}
+        aria-label={`Compras de ${name} por fuera de la web`}
         onChange={e => setText(e.target.value)}
         onBlur={save}
         onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()}

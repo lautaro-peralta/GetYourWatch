@@ -29,7 +29,7 @@ export default function Shop() {
     return out;
   }, [products, featuredIds, q, brand, movement, sort]);
 
-  const tier = user ? tierFor(user.months) : null;
+  const tier = user ? tierFor(user.purchases) : null;
 
   return (
     <section className="mx-auto max-w-6xl px-5 pt-32">
