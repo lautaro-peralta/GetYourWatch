@@ -101,7 +101,7 @@ export default function AccountModal() {
       {accountOpen && (
         <m.div
           key="account"
-          className="veil fixed inset-0 z-50 grid place-items-center overflow-y-auto overscroll-contain p-4"
+          className="veil fixed inset-0 z-50 grid place-items-center overflow-y-auto overflow-x-hidden overscroll-contain p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

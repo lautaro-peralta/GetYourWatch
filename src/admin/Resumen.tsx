@@ -104,8 +104,18 @@ export function Resumen({ data, orders, open, go }: { data: AdminData; orders: O
       </Card>
 
       <Card title="Mes a mes" className="lg:col-span-2">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-right text-sm tabular-nums">
+        {/* En el celular la tabla no entra: cada mes es un renglón. */}
+        <div className="sm:hidden">
+          <List>
+            {months.map(m => (
+              <Item key={m.month} title={`${m.month.slice(5, 7)}/${m.month.slice(0, 4)} · ${plural(m.sold, 'vendido', 'vendidos')}`} detail={`Cobrado ${usd(m.revenue)} · ganancia ${usd(m.profit)} · gastos ${usd(m.expenses)}`}>
+                <span className="tabular-nums text-chrome-100">{usd(m.profit - m.expenses)}</span>
+              </Item>
+            ))}
+          </List>
+        </div>
+        <div className="max-sm:hidden">
+          <table className="w-full text-right text-sm tabular-nums">
             <thead className="text-xs text-chrome-400">
               <tr>{['Mes', 'Vendidos', 'Cobrado', 'Ganancia', 'Gastos', 'Resultado'].map(h => <th key={h} scope="col" className="pb-2 font-normal first:text-left">{h}</th>)}</tr>
             </thead>

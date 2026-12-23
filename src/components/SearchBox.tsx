@@ -83,7 +83,6 @@ export default function SearchBox({ open, setOpen }: { open: boolean; setOpen: (
       className={`flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full bg-white/5 pl-3 ring-1 transition-shadow duration-200 md:relative md:max-w-56 ${open ? 'ring-white/30' : 'ring-white/10'}`}
     >
       <Search className="h-4 w-4 shrink-0 text-chrome-400" aria-hidden="true" />
-      {/* 16 px en el celular: con menos, el iPhone agranda la página al tocarlo. */}
       <input
         ref={input}
         type="search"
@@ -107,7 +106,7 @@ export default function SearchBox({ open, setOpen }: { open: boolean; setOpen: (
         autoCapitalize="off"
         spellCheck={false}
         enterKeyHint="search"
-        className="h-full w-full min-w-0 bg-transparent text-base outline-none placeholder:text-chrome-400 md:text-sm [&::-webkit-search-cancel-button]:hidden"
+        className="h-full w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-chrome-400 [&::-webkit-search-cancel-button]:hidden"
       />
       {open && (
         <button
@@ -149,7 +148,7 @@ export default function SearchBox({ open, setOpen }: { open: boolean; setOpen: (
                 active={active}
                 setActive={setActive}
                 onPick={pick}
-                className="min-h-0 overflow-y-auto overscroll-contain"
+                className="min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain"
               >
                 {shown.map((p, i) => (
                   <div

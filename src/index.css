@@ -24,13 +24,25 @@
   --chrome: linear-gradient(135deg, #ffffff 0%, #d4d4d8 30%, #7d7d88 55%, #f4f4f5 78%, #9a9aa3 100%);
 }
 
-html { overflow-x: clip; }
+/* Nada se corre de costado. `clip` y no `hidden`: con `hidden` el navegador todavía podía correr la página
+   por su cuenta (al enfocar un campo, por ejemplo). manipulation: sin zoom por doble toque; con dos dedos sí. */
+html { overflow-x: clip; touch-action: manipulation; }
+/* Con menos de 16 px, el iPhone agranda la página al tocar un campo. Va fuera de las capas para ganarle a
+   cualquier text-sm. */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: max(16px, 1em); }
+}
+/* En el iPhone el campo de fecha ignora el ancho que se le da y se sale del formulario. */
+@supports (-webkit-touch-callout: none) {
+  input[type='date'] { -webkit-appearance: none; appearance: none; min-height: 2.875rem; }
+  input[type='date']::-webkit-date-and-time-value { text-align: left; }
+}
 body {
   background: #050507;
   color: var(--color-chrome-100);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 ::selection { background: #f4f4f5; color: #040406; }
 

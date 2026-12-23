@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, MessageCircle, Package, MapPin, ShieldCheck, Plus } from 'lucide-react';
-import { useState, type MouseEvent } from 'react';
+import { useState, type PointerEvent } from 'react';
 import ShinyText from '../components/ui/ShinyText';
 import ProductCard from '../components/ui/ProductCard';
 import WatchImage from '../components/ui/WatchImage';
@@ -162,16 +162,18 @@ export default function Product() {
 function Zoom({ p }: { p: Parameters<typeof WatchImage>[0]['p'] }) {
   const [origin, setOrigin] = useState('50% 50%');
   const [on, setOn] = useState(false);
-  const move = (e: MouseEvent<HTMLDivElement>) => {
+  // Solo con mouse: un toque la dejaba agrandada.
+  const move = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    setOn(true);
     const r = e.currentTarget.getBoundingClientRect();
     setOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
   };
   return (
     <div
       className="aspect-square w-full overflow-hidden rounded-[22px]"
-      onMouseMove={move}
-      onMouseEnter={() => setOn(true)}
-      onMouseLeave={() => setOn(false)}
+      onPointerMove={move}
+      onPointerLeave={() => setOn(false)}
     >
       <div className="h-full w-full transition-transform duration-300 ease-out" style={{ transformOrigin: origin, transform: on && p.image ? 'scale(1.8)' : 'scale(1)' }}>
         <WatchImage p={p} eager sizes="(min-width: 1024px) 1000px, 100vw" className="h-full w-full" />

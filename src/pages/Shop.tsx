@@ -118,7 +118,7 @@ export default function Shop() {
 function Pills<T extends string>({ options, value, onChange }: { options: readonly T[]; value: T; onChange: (v: T) => void }) {
   const id = useId();
   return (
-    <div className="flex rounded-full bg-white/5 p-1 ring-1 ring-white/10">
+    <div className="flex flex-wrap rounded-[1.375rem] bg-white/5 p-1 ring-1 ring-white/10">
       {options.map(o => (
         <button
           key={o}

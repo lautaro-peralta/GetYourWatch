@@ -112,7 +112,7 @@ export default function CartDrawer() {
               </button>
             </div>
 
-            <div className="-mx-1 mt-4 flex-1 space-y-2 overflow-y-auto overscroll-contain px-1">
+            <div className="-mx-1 mt-4 flex-1 space-y-2 overflow-y-auto overflow-x-hidden overscroll-contain px-1">
               <AnimatePresence initial={false}>
               {items.length === 0 && (
                 <m.p

@@ -96,7 +96,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
         onClose();
       }}
       onClose={() => !ref.current?.open && onClose()}
-      className="panel-in m-auto max-h-[92dvh] w-[min(38rem,calc(100vw-1rem))] overflow-y-auto overscroll-contain rounded-3xl bg-carbon-800 p-5 text-chrome-100 ring-1 ring-white/15 backdrop:bg-black/75 sm:p-6"
+      className="panel-in m-auto max-h-[92dvh] w-[min(38rem,calc(100vw-1rem))] overflow-y-auto overflow-x-hidden overscroll-contain rounded-3xl bg-carbon-800 p-5 text-chrome-100 ring-1 ring-white/15 backdrop:bg-black/75 sm:p-6"
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="font-display text-2xl">{title}</h2>

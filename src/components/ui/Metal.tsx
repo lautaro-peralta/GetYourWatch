@@ -7,7 +7,7 @@ import Fx from './Fx';
 export default function Metal({ name, width, height, className = '', delay = 0 }: { name: keyof typeof METAL; width: number; height: number; className?: string; delay?: number }) {
   const img = useHydrated() && <img src={`./img/fx/${name}.webp`} alt="" width={width} height={height} loading="lazy" decoding="async" className="h-full w-full" />;
   return (
-    <Fx spec={METAL[name]} className={`relative ${className}`}>
+    <Fx spec={METAL[name]} className={`relative overflow-x-clip ${className}`}>
       {live => (
         <>
           {img}

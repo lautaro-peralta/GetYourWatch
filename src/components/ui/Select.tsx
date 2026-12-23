@@ -139,7 +139,7 @@ function Popup({ anchor, value, options, label, onChange, done }: {
         active={active}
         setActive={setActive}
         onPick={leave}
-        className="max-h-[inherit] overflow-y-auto overscroll-contain p-1.5 outline-none"
+        className="max-h-[inherit] overflow-y-auto overflow-x-hidden overscroll-contain p-1.5 outline-none"
       >
         {options.map(([v, text], i) => (
           <div
@@ -151,7 +151,7 @@ function Popup({ anchor, value, options, label, onChange, done }: {
             aria-selected={v === value}
             className="slide-item flex min-h-11 items-center justify-between gap-3 px-3.5 py-2.5 text-sm"
           >
-            <span>{text}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{text}</span>
             <Check className={`h-4 w-4 shrink-0 ${v === value ? '' : 'invisible'}`} aria-hidden="true" />
           </div>
         ))}
