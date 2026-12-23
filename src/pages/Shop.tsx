@@ -4,6 +4,8 @@ import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
 import ProductCard from '../components/ui/ProductCard';
 import Select from '../components/ui/Select';
+import { useLocation } from 'react-router-dom';
+import { search } from '../lib/search';
 import { useStore } from '../store';
 import { tierFor, type Brand, type Movement } from '../data/catalog';
 
@@ -12,23 +14,28 @@ const SORTS: [Sort, string][] = [['destacados', 'Destacados'], ['menor', 'Precio
 
 export default function Shop() {
   const { products, featuredIds, user } = useStore();
+  const location = useLocation();
   const [q, setQ] = useState('');
   const [brand, setBrand] = useState<Brand | 'Todas'>('Todas');
   const [movement, setMovement] = useState<Movement | 'Todos'>('Todos');
   const [sort, setSort] = useState<Sort>('destacados');
 
-  const list = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    const out = products.filter(
-      p =>
-        (brand === 'Todas' || p.brand === brand) &&
-        (movement === 'Todos' || p.movement === movement) &&
-        (!term || `${p.brand} ${p.line} ${p.ref} ${p.nickname ?? ''} ${p.style}`.toLowerCase().includes(term)),
-    );
+  // Cada búsqueda desde la barra (#/tienda?q=…) empieza de cero, aunque ya estés acá.
+  const [from, setFrom] = useState<string | null>(null);
+  if (from !== location.key) {
+    setFrom(location.key);
+    setQ(new URLSearchParams(location.search).get('q') ?? '');
+    setBrand('Todas');
+    setMovement('Todos');
+  }
+
+  const { list, near } = useMemo(() => {
+    const { list: found, near } = search(products, q);
+    const out = found.filter(p => (brand === 'Todas' || p.brand === brand) && (movement === 'Todos' || p.movement === movement));
     if (sort === 'menor') out.sort((a, b) => a.price - b.price);
     if (sort === 'mayor') out.sort((a, b) => b.price - a.price);
     if (sort === 'destacados') out.sort((a, b) => Number(featuredIds.includes(b.id)) - Number(featuredIds.includes(a.id)));
-    return out;
+    return { list: out, near };
   }, [products, featuredIds, q, brand, movement, sort]);
 
   const tier = user ? tierFor(user.purchases) : null;
@@ -71,6 +78,7 @@ export default function Shop() {
       </div>
 
       <p className="mt-6 text-sm text-chrome-500" aria-live="polite">
+        {near && list.length > 0 && 'Nada exacto. Lo más parecido: '}
         {list.length === 1 ? '1 reloj' : `${list.length} relojes`}
       </p>
 

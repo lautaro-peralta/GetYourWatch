@@ -19,8 +19,9 @@ export const covered = () => layers.length > 0;
 
 /** Dentro de la capa, lo que se puede scrollear sigue andando; cualquier otro arrastre no mueve nada. */
 const hold = (e: TouchEvent) => {
-  // Zoom con dos dedos, o moverse por el cartel con zoom o con el teclado tapando una parte.
-  if (e.touches.length > 1 || (visualViewport && visualViewport.height < innerHeight * 0.85)) return;
+  const view = visualViewport;
+  // Zoom, o moverse por un cartel que el teclado tapa en parte.
+  if (e.touches.length > 1 || (view && (view.scale > 1 || (view.height < innerHeight * 0.85 && !has('menu'))))) return;
   for (let el = e.target as Element | null; el && el !== document.body; el = el.parentElement) {
     if (el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY)) return;
   }
@@ -74,6 +75,8 @@ export function useOverlay(open: boolean, kind: Kind, close?: () => void) {
       // Un <dialog> devuelve el foco solo. El cuadro de espera es para que `origin` deje de estar inerte.
       if (kind !== 'dialog') requestAnimationFrame(() => {
         const now = document.activeElement;
+        // A un campo de texto no vuelve: en el celular reabriría el teclado.
+        if (origin?.matches('input')) return;
         if (now === document.body || now?.closest('[aria-modal=true]')) origin?.focus({ preventScroll: true });
       });
     };
