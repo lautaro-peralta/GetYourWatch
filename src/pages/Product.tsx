@@ -1,8 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, MessageCircle, Package, MapPin, ShieldCheck, Plus } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
-import GlareHover from '../components/reactbits/GlareHover';
-import ShinyText from '../components/reactbits/ShinyText';
+import ShinyText from '../components/ui/ShinyText';
 import ProductCard from '../components/ui/ProductCard';
 import WatchImage from '../components/ui/WatchImage';
 import { IN_THE_BOX, MOVEMENT_NOTES, TIERS, WHATSAPP_URL } from '../data/catalog';
@@ -49,9 +48,10 @@ export default function Product() {
       <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr]">
         {/* Imagen con lupa: al pasar el mouse se amplía donde apuntás */}
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <GlareHover width="100%" borderRadius="28px" glareOpacity={0.3} glareSize={70} className="glass w-full p-2">
+          <div className="group glass relative w-full overflow-hidden rounded-[28px] p-2">
             <Zoom p={p} />
-          </GlareHover>
+            <span className="glare" aria-hidden="true" />
+          </div>
         </div>
 
         <div>
@@ -60,7 +60,7 @@ export default function Product() {
             {p.line}
             {p.nickname && (
               <span className="block">
-                <ShinyText text={p.nickname} color="#8a8a94" shineColor="#ffffff" speed={3.5} />
+                <ShinyText text={p.nickname} />
               </span>
             )}
           </h1>

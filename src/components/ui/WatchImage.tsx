@@ -16,7 +16,7 @@ export default function WatchImage({ p, className = '', sizes = CARD, eager = fa
             alt={`${p.brand} ${p.line} ${p.ref}`}
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
           />
         </picture>
       ) : (

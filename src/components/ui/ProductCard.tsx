@@ -3,8 +3,7 @@ import * as m from 'motion/react-m';
 import { AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import SpotlightCard from '../reactbits/SpotlightCard';
-import GlareHover from '../reactbits/GlareHover';
+import SpotlightCard from './SpotlightCard';
 import WatchImage from './WatchImage';
 import CaseBack from './CaseBack';
 import { usd, useStore } from '../../store';
@@ -17,25 +16,13 @@ export default function ProductCard({ p }: { p: Product }) {
   const [back, setBack] = useState(false);
 
   return (
-    <SpotlightCard
-      className="group glass flex h-full flex-col overflow-hidden rounded-3xl !p-0"
-      spotlightColor="rgba(235, 238, 245, 0.22)"
-      intensity={0.12}
-      borderGlow={0.5}
-    >
+    <SpotlightCard className="flex flex-col overflow-hidden">
       <div className="relative">
-        <GlareHover
-          width="100%"
-          borderRadius="0px"
-          glareColor="#ffffff"
-          glareOpacity={0.35}
-          glareSize={60}
-          className="aspect-[4/5] w-full"
-        >
+        <div className="relative aspect-[4/5] w-full overflow-hidden">
           {/* Frente: la foto. Dorso: el fondo de caja con las especificaciones. */}
           <div className="h-full w-full [perspective:1200px]">
             <div
-              className="relative aspect-[4/5] w-full transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)] [transform-style:preserve-3d]"
+              className="relative aspect-[4/5] w-full transition-transform duration-[360ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:will-change-transform [transform-style:preserve-3d]"
               style={{ transform: back ? 'rotateY(180deg)' : 'none' }}
             >
               <Link
@@ -54,7 +41,8 @@ export default function ProductCard({ p }: { p: Product }) {
               </div>
             </div>
           </div>
-        </GlareHover>
+          <span className="glare" aria-hidden="true" />
+        </div>
       </div>
 
       <div className="flex flex-1 flex-col gap-2 px-3.5 pb-3.5 pt-3">
@@ -75,14 +63,14 @@ export default function ProductCard({ p }: { p: Product }) {
           {/* Da vuelta la tarjeta: el fondo de caja muestra las especificaciones */}
           <button onClick={() => setBack(b => !b)} aria-pressed={back} className="btn btn-sm btn-glass shrink-0">
             <RotateCcw
-              className="h-3.5 w-3.5 transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)]"
+              className="h-3.5 w-3.5 transition-transform duration-[360ms] ease-[cubic-bezier(.2,.7,.2,1)]"
               style={{ transform: back ? 'rotate(-180deg)' : 'none' }}
             />
             <span className="grid">
               {(['Ver detalle', 'Ver foto'] as const).map((label, i) => (
                 <span
                   key={label}
-                  className="col-start-1 row-start-1 transition-all duration-500"
+                  className="col-start-1 row-start-1 transition-all duration-200"
                   style={{ opacity: back === (i === 1) ? 1 : 0, transform: back === (i === 1) ? 'none' : `translateY(${i === 1 ? 6 : -6}px)` }}
                   aria-hidden={back !== (i === 1)}
                 >
@@ -122,7 +110,7 @@ export default function ProductCard({ p }: { p: Product }) {
                       d="M5 12.5l4.5 4.5L19 7.5"
                       initial={{ pathLength: 0 }}
                       animate={{ pathLength: 1 }}
-                      transition={{ duration: 0.45, delay: 0.18, ease: [0.22, 0.8, 0.24, 1] }}
+                      transition={{ duration: 0.25, delay: 0.05, ease: [0.22, 0.8, 0.24, 1] }}
                     />
                   </m.svg>
                 ) : (
@@ -132,7 +120,7 @@ export default function ProductCard({ p }: { p: Product }) {
                     initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
                     animate={{ rotate: 0, scale: 1, opacity: 1 }}
                     exit={{ rotate: 135, scale: 0.3, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: [0.22, 0.8, 0.24, 1] }}
+                    transition={{ duration: 0.18, ease: [0.22, 0.8, 0.24, 1] }}
                   >
                     <Plus className="h-4 w-4" />
                   </m.span>
@@ -144,7 +132,7 @@ export default function ProductCard({ p }: { p: Product }) {
               {(['Lo quiero', 'En el carrito'] as const).map((label, i) => (
                 <span
                   key={label}
-                  className="col-start-1 row-start-1 text-center transition-all duration-500"
+                  className="col-start-1 row-start-1 text-center transition-all duration-200"
                   style={{
                     opacity: inCart === (i === 1) ? 1 : 0,
                     transform: inCart === (i === 1) ? 'none' : `translateY(${i === 1 ? 6 : -6}px)`,

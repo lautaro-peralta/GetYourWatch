@@ -16,7 +16,8 @@ npm run dev
 ## Velocidad
 - `npm run build` termina en `scripts/prerender.mjs`: deja el Inicio dibujado en `index.html`, con el CSS en línea. Lo que se renderiza en el Inicio tiene que dar lo mismo en Node y en el navegador (nada de `window` o `localStorage` durante el render).
 - Foto o tipografía nueva: correr `python3 scripts/optimize-assets.py`, commitear el resultado y sumar la foto a `src/lib/images.ts`. Sin eso se sirve la original.
-- Los efectos WebGL van dentro de `<Deferred>` y `supabase-js` se baja solo si hay sesión o se abre la cuenta o el carrito.
+- Los efectos (rayos, íconos metálicos, cromo) son imágenes en `public/img/fx`, capturadas de los componentes WebGL de React Bits que había hasta el commit `9d5b47c`. Lo que se anima es solo `transform` u `opacity`.
+- `supabase-js` se baja solo si hay sesión o se abre la cuenta o el carrito.
 
 ## Antes de publicar
 - [ ] Fotos reales de cada modelo (hoy son ilustrativas y están marcadas como tal).

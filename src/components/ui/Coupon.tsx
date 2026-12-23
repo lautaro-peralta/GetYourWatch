@@ -27,7 +27,7 @@ export default function Coupon({ code, pct, onCopied }: { code: string; pct: num
     stub.start({
       rotate: [0, 7, -2, 0],
       x: [0, 7, -1, 0],
-      transition: { duration: 0.7, ease: [0.22, 0.8, 0.24, 1] },
+      transition: { duration: 0.45, ease: [0.22, 0.8, 0.24, 1] },
     });
   };
 

@@ -1,18 +1,15 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ShieldCheck, MapPin, Truck } from 'lucide-react';
-import ShinyText from '../components/reactbits/ShinyText';
+import { ArrowRight, MapPin } from 'lucide-react';
+import ShinyText from '../components/ui/ShinyText';
 import HeroWatch3D from '../components/ui/HeroWatch3D';
-import MetalIcon from '../components/ui/MetalIcon';
-import { LiquidChrome } from '../components/effects';
-import Deferred from '../components/ui/Deferred';
+import MetalImage from '../components/ui/MetalImage';
 import ProductCard from '../components/ui/ProductCard';
 import Coupon from '../components/ui/Coupon';
 import { TIERS, WHATSAPP_URL } from '../data/catalog';
 import { useStore } from '../store';
 
 export default function Home() {
-  const { products, featuredIds, notify, cartOpen, accountOpen } = useStore();
-  const calm = cartOpen || accountOpen; // con un cartel abierto, nada se mueve detrás
+  const { products, featuredIds, notify } = useStore();
   const featured = products.filter(p => featuredIds.includes(p.id)).slice(0, 3);
 
   return (
@@ -28,13 +25,7 @@ export default function Home() {
             <span className="block text-chrome-100">
               <span className="blur-in">Relojes</span> <span className="blur-in [animation-delay:90ms]">originales,</span>
             </span>
-            <ShinyText
-              text="en tu muñeca."
-              color="#8a8a94"
-              shineColor="#ffffff"
-              speed={3.2}
-              className="pb-[0.12em] font-display font-normal leading-[1.1]"
-            />
+            <ShinyText text="en tu muñeca." className="pb-[0.12em] font-normal leading-[1.1]" />
           </h1>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-chrome-300 sm:text-lg">
             Trabajamos con marcas que conocemos a fondo, como Seiko, Citizen y Casio. Te decimos cuál te queda, te lo
@@ -62,15 +53,15 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-5">
         <div className="glass grid rounded-[2rem] sm:grid-cols-3">
           {[
-            { icon: ShieldCheck, t: 'Con caja y papeles', d: 'Cada reloj sale con su caja, manual y garantía de la marca. Te mostramos el número de serie antes de pagar.' },
-            { icon: MapPin, t: 'Lo ves antes', d: 'Coordinamos en Rosario, te lo probás y te ajustamos la malla en el momento.' },
-            { icon: Truck, t: 'Envío con seguro', d: '24 a 48 hs en Rosario y alrededores. Al resto del país, asegurado por el valor total.' },
-          ].map(({ icon, t, d }) => (
+            { icon: 'shield', t: 'Con caja y papeles', d: 'Cada reloj sale con su caja, manual y garantía de la marca. Te mostramos el número de serie antes de pagar.' },
+            { icon: 'pin', t: 'Lo ves antes', d: 'Coordinamos en Rosario, te lo probás y te ajustamos la malla en el momento.' },
+            { icon: 'truck', t: 'Envío con seguro', d: '24 a 48 hs en Rosario y alrededores. Al resto del país, asegurado por el valor total.' },
+          ].map(({ icon, t, d }, i) => (
             <div
               key={t}
               className="flex flex-col items-center px-8 py-10 text-center [&+&]:border-t [&+&]:border-white/10 sm:[&+&]:border-l sm:[&+&]:border-t-0"
             >
-              <MetalIcon icon={icon} paused={calm} className="h-24 w-24" />
+              <MetalImage name={icon} width={192} height={192} delay={i * 0.2} className="h-24 w-24" />
               <h3 className="mt-5 font-display text-xl text-chrome-100">{t}</h3>
               <p className="mt-2 max-w-xs text-sm leading-relaxed text-chrome-400">{d}</p>
             </div>
@@ -126,12 +117,10 @@ export default function Home() {
       {/* CTA CROMADO */}
       <section className="relative mx-auto mt-28 max-w-6xl overflow-hidden rounded-[2rem] px-5" style={{ height: 380 }}>
         <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
-          <Deferred>
-            <LiquidChrome color="#b9bcc4" speed={calm ? 0 : 0.15} amplitude={0.25} interactive={!calm} />
-          </Deferred>
+          <img src="./img/fx/chrome.webp" alt="" width={1152} height={380} loading="lazy" decoding="async" className="fx-drift h-full w-full object-cover" />
         </div>
         <div className="pointer-events-none relative grid h-full place-items-center">
-          <div className="glass glass-blur pointer-events-auto max-w-lg rounded-3xl p-8 text-center">
+          <div className="glass glass-frost pointer-events-auto max-w-lg rounded-3xl p-8 text-center">
             <h2 className="font-display text-3xl">¿No sabés cuál elegir?</h2>
             <p className="mt-3 text-chrome-300">
               Contanos para qué lo querés y cuánto querés gastar. Te mandamos dos o tres opciones con fotos reales.

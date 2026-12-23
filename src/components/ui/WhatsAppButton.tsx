@@ -13,8 +13,7 @@ export default function WhatsAppButton() {
       rel="noreferrer"
       aria-label="Escribinos por WhatsApp"
       title="Escribinos por WhatsApp"
-      data-liquid="#25d366"
-      className={`btn btn-wa fixed right-4 z-40 !h-14 !w-14 !p-0 transition-[bottom,color,box-shadow] duration-500 sm:right-6 ${
+      className={`btn btn-wa fixed right-4 z-40 !h-14 !w-14 !p-0 transition-[bottom,color,box-shadow] duration-200 sm:right-6 ${
         onProduct ? 'bottom-24 lg:bottom-6' : 'bottom-4 sm:bottom-6'
       }`}
     >

@@ -24,7 +24,7 @@
   --chrome: linear-gradient(135deg, #ffffff 0%, #d4d4d8 30%, #7d7d88 55%, #f4f4f5 78%, #9a9aa3 100%);
 }
 
-html { scroll-behavior: smooth; overflow-x: clip; }
+html { overflow-x: clip; }
 body {
   background: #050507;
   color: var(--color-chrome-100);
@@ -36,7 +36,7 @@ body {
 
 @layer components {
 /* Entrada del título: cada palabra baja y se enfoca */
-.blur-in { display: inline-block; animation: blur-in 700ms cubic-bezier(0.22, 0.8, 0.24, 1) backwards; }
+.blur-in { display: inline-block; animation: blur-in 450ms cubic-bezier(0.22, 0.8, 0.24, 1) backwards; }
 @keyframes blur-in {
   from { opacity: 0; filter: blur(10px); transform: translateY(-50px); }
   50% { opacity: 0.5; filter: blur(5px); transform: translateY(5px); }
@@ -56,21 +56,62 @@ body {
   background: linear-gradient(180deg, rgba(28, 28, 34, 0.55), rgba(12, 12, 16, 0.45));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 50px -20px rgba(0, 0, 0, 0.7);
 }
-/* El desenfoque se recalcula en cada cuadro: solo donde pasa algo detrás (barra, carteles,
-   cromo). Sobre el fondo casi negro no se nota y traba el scroll. */
+/* El desenfoque se recalcula en cada cuadro del scroll: solo la barra de arriba lo usa.
+   Lo que flota sobre contenido y se mueve va opaco. */
 .glass-blur {
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
 }
-.slow-gpu *,
-.slow-gpu *::before,
-.slow-gpu *::after {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+.glass-solid { background: linear-gradient(180deg, #19191e, #0d0d11); }
+
+.glass-frost { background: linear-gradient(180deg, rgba(28, 28, 34, 0.6), rgba(12, 12, 16, 0.55)), url(/img/fx/chrome-frost.webp) center / cover; }
+
+/* Efectos. Las texturas ya vienen dibujadas (public/img/fx) y lo que se mueve es solo transform u
+   opacity: lo resuelve la placa de video sin repintar, aunque el JS esté ocupado. */
+
+/* Fondo en una sola capa: grano, rayos y penumbra. 100lvh: no cambia de alto cuando el celular esconde su barra. */
+.fx-bg {
+  position: fixed; z-index: -10; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none;
+  background: radial-gradient(60% 45% at 70% 10%, rgba(220, 224, 232, 0.07), transparent 70%), #050507;
 }
-.slow-gpu .glass-blur {
-  background-color: rgba(12, 12, 15, 0.92);
+.fx-bg::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 700ms ease; }
+.fx-bg.is-on::before { opacity: 1; background: url(/img/fx/grain.webp), url(/img/fx/rays.webp) top / 100% 100% no-repeat; }
+@media (max-aspect-ratio: 1) { .fx-bg.is-on::before { background-image: url(/img/fx/grain.webp), url(/img/fx/rays-m.webp); } }
+.fx-drift { animation: fx-drift 26s ease-in-out infinite alternate; }
+@keyframes fx-drift { from { transform: scale(1.12) translate(-3%, -2%); } to { transform: scale(1.22) translate(4%, 3%); } }
+
+/* Destello: una franja cruza y deja ver una copia más clara de lo que tiene debajo. La franja va para
+   un lado y la copia para el otro a la misma velocidad, así la copia queda quieta. */
+.glint {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(100deg, transparent 25%, #000 50%, transparent 75%);
+  mask-image: linear-gradient(100deg, transparent 25%, #000 50%, transparent 75%);
+  animation: glint 7s var(--d, 0s) linear infinite backwards;
 }
+.glint > * { animation: glint-back 7s var(--d, 0s) linear infinite backwards; }
+@keyframes glint { 0% { transform: translateX(-100%); } 22%, 100% { transform: translateX(100%); } }
+@keyframes glint-back { 0% { transform: translateX(100%); } 22%, 100% { transform: translateX(-100%); } }
+
+/* Reflejo que cruza la foto al pasar el mouse y vuelve al salir */
+.glare { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.glare::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.09) 25%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0.09) 75%, transparent);
+  transform: translateX(-150%) skewX(-30deg);
+  transition: transform 420ms cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+.group:hover > .glare::after, .group:hover .glare::after { transform: translateX(150%) skewX(-30deg); }
+
+/* Luz que sigue al mouse (SpotlightCard) */
+.spot { position: relative; isolation: isolate; overflow: hidden; padding: 1px; background: #242427; box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.6); }
+.spot-body { background: linear-gradient(180deg, rgba(23, 23, 26, 0.9), rgba(14, 14, 16, 0.9)); }
+.spot-light {
+  position: absolute; z-index: -1; left: -240px; top: -240px; width: 480px; height: 480px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(235, 238, 245, 0.55), rgba(235, 238, 245, 0.18) 45%, transparent);
+  opacity: 0; transition: opacity 200ms ease; will-change: transform, opacity;
+}
+.spot:hover > .spot-light { opacity: 1; }
+@media (hover: none) { .glare, .spot-light { display: none; } }
 .glass::before {
   content: "";
   position: absolute;
@@ -86,7 +127,7 @@ body {
 
 /* Botones: un solo sistema, minimalista estilo Apple con identidad cromada.
    Forma de píldora, tipografía media, sin sombras externas.
-   Al pasar el mouse: el botón se llena de cromo líquido (ver HoverChrome).
+   Al pasar el mouse: el botón se vuelve cromo líquido (public/img/fx/chrome-btn.webp).
    .btn (44px, mínimo táctil recomendado) · .btn-sm (34px) · .btn-lg (54px)
    .btn-chrome = acción principal, plata satinada · .btn-glass = secundaria, vidrio oscuro */
 .btn {
@@ -105,7 +146,7 @@ body {
   letter-spacing: -0.01em;
   line-height: 1;
   white-space: nowrap;
-  transition: color 400ms ease, background-color 400ms ease, text-shadow 400ms ease, border-color 400ms ease, box-shadow 400ms ease, transform 150ms ease;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 100ms ease;
 }
 /* Capa de cromo pulido: aparece con fundido al hover */
 .btn::before {
@@ -114,26 +155,13 @@ body {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(180deg, #ffffff 0%, #ececef 45%, #d9d9de 100%);
+  background: #ececef;
   opacity: 0;
-  transition: opacity 450ms cubic-bezier(0.22, 0.8, 0.24, 1);
+  transition: opacity 180ms cubic-bezier(0.22, 0.8, 0.24, 1);
 }
+/* Solo con mouse: el celular no baja una imagen que no va a mostrar. */
+@media (hover: hover) { .btn-chrome::before { background: #ececef url(/img/fx/chrome-btn.webp) center / cover; } }
 .btn-chrome:hover:not(:disabled)::before, .btn-wa:hover:not(:disabled)::before { opacity: 1; }
-/* LiquidChrome dentro del botón con hover (lo pone HoverChrome). Entra como
-   una gota de metal que se expande desde donde entra el mouse y sale
-   encogiéndose hacia donde sale. El degradé de ::before queda debajo como
-   respaldo en táctiles o sin WebGL2. */
-.btn > .btn-liquid {
-  position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none;
-  clip-path: circle(0% at var(--lx, 50%) var(--ly, 50%));
-  transition: clip-path 850ms cubic-bezier(0.45, 0, 0.2, 1);
-}
-.btn.is-liquid > .btn-liquid { clip-path: circle(150% at var(--lx, 50%) var(--ly, 50%)); }
-/* Velo claro sobre el líquido: baja el contraste del metal para que el texto se lea */
-.btn > .btn-liquid::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(255,255,255,0.66), rgba(255,255,255,0.5) 50%, rgba(255,255,255,0.62));
-}
 .btn-chrome:hover:not(:disabled) {
   color: #050506;
   text-shadow: 0 0 1px rgba(255,255,255,0.9), 0 0 10px rgba(255,255,255,0.85);
@@ -145,7 +173,7 @@ body {
 .btn-chrome::after {
   content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
   background: linear-gradient(180deg, #232328, #141417);
-  opacity: 0; transition: opacity 500ms cubic-bezier(0.22, 0.8, 0.24, 1);
+  opacity: 0; transition: opacity 200ms cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 .btn-chrome.is-added { color: #f5f5f7; border-color: rgba(255,255,255,0.16); box-shadow: inset 0 1px 0 rgba(255,255,255,0.1); }
 .btn-chrome.is-added::after { opacity: 1; }
@@ -185,7 +213,6 @@ body {
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(0,0,0,0.18), 0 8px 30px rgba(0,0,0,0.5);
 }
 .btn-wa::before { background: linear-gradient(180deg, #6eeea0 0%, #2fd571 50%, #1fae58 100%); }
-.btn-wa > .btn-liquid::after { background: linear-gradient(180deg, rgba(37,211,102,0.35), rgba(18,122,58,0.25) 50%, rgba(37,211,102,0.35)); }
 .btn-wa:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 0 28px rgba(37,211,102,0.45), 0 8px 30px rgba(0,0,0,0.5); }
 .btn-wa svg { filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35)); }
 
@@ -221,7 +248,8 @@ body {
     linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0) 45%, rgba(0,0,0,0.06)),
     linear-gradient(110deg, #ffd1e8 0%, #d9c8ff 26%, #bfe3ff 50%, #c4f5df 74%, #fff1b8 100%);
   background-size: auto, auto, 220% 100%;
-  animation: coupon-holo 9s ease-in-out infinite alternate;
+  background-position: 0 0, 0 0, 55% 50%;
+  transition: background-position 400ms ease;
   -webkit-mask:
     radial-gradient(circle var(--notch) at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
     radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
@@ -230,7 +258,7 @@ body {
     radial-gradient(circle var(--notch) at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
   filter: drop-shadow(0 10px 24px rgba(0,0,0,0.45));
 }
-@keyframes coupon-holo { from { background-position: 0 0, 0 0, 0% 50%; } to { background-position: 0 0, 0 0, 100% 50%; } }
+.coupon:hover { background-position: 0 0, 0 0, 0% 50%; }
 .coupon-cut {
   width: 0;
   border-left: 2px dashed rgba(18, 18, 21, 0.35);
@@ -270,16 +298,6 @@ body {
     conic-gradient(from 200deg, #8f9098, #e4e4e7, #6b6b74, #d4d4d8, #7c7d86, #f4f4f5, #8f9098);
 }
 
-/* Grano de película fijo: rompe el banding de los degradés oscuros */
-.grain {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
 /* Bisel moleteado tipo diver, usado como separador decorativo */
 .knurl {
   background: repeating-linear-gradient(90deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 6px);
@@ -289,6 +307,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .glint, .glare { display: none; }
 }

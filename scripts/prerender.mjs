@@ -24,7 +24,7 @@ const asset = re => `./assets/${must(assets.find(f => re.test(f)), `falta ${re}`
 
 // CSS en línea. Sus url() son relativas a /assets y ahora se leen desde la raíz.
 const [link, href] = must(html.match(/<link rel="stylesheet"[^>]*href="\.\/([^"]+)"[^>]*>/), 'falta el CSS');
-const css = read(href).replace(/url\((["']?)\.\/(?!assets)/g, 'url($1./assets/');
+const css = read(href).replace(/url\((["']?)\.\/(?!assets)/g, 'url($1./assets/').replace(/url\((['"]?)\.\.\//g, 'url($1./');
 html = swap(html, link, `<style>${css}</style>`);
 rmSync(new URL(href, dist));
 
