@@ -4,6 +4,7 @@ import { HashRouter } from 'react-router-dom';
 import './fonts.css';
 import './index.css';
 import App, { preloadRoute } from './App';
+import { need } from './lib/need';
 
 declare global {
   interface Window {
@@ -47,4 +48,5 @@ const start = () => {
   document.documentElement.classList.remove('other-route');
   createRoot(root).render(app);
 };
-preloadRoute(location.hash.slice(1)).then(start, start);
+// Si falta un archivo se recarga desde acá, con la portada todavía a la vista.
+need(() => preloadRoute(location.hash.slice(1)))().then(start, start);
