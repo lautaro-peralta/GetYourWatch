@@ -109,17 +109,24 @@ html:not(.fx-gpu) .edge-blur { background: linear-gradient(to top, #050507, tran
 .fx-drift { animation: fx-drift 26s ease-in-out infinite alternate; }
 @keyframes fx-drift { from { transform: scale(1.12) translate(-3%, -2%); } to { transform: scale(1.22) translate(4%, 3%); } }
 
-/* Destello: una franja cruza y deja ver una copia más clara de lo que tiene debajo. La franja va para
-   un lado y la copia para el otro a la misma velocidad, así la copia queda quieta. */
-.glint {
-  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
-  -webkit-mask-image: linear-gradient(100deg, transparent 25%, #000 50%, transparent 75%);
-  mask-image: linear-gradient(100deg, transparent 25%, #000 50%, transparent 75%);
+/* Texto con destello (ShinyText): un degradé tres veces más ancho pinta las letras y, al correrlo, la luz
+   las cruza. El margen interno es para que no se corten las colas de las letras. */
+.shiny {
+  display: inline-block; padding-block: 0.12em; margin-block: -0.12em;
+  color: transparent;
+  background: linear-gradient(100deg, #8a8a94 41.5%, #fff 50%, #8a8a94 58.5%) 100% 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Reflejo del metal cuando queda la imagen: una franja de luz que cruza, recortada con la forma de la pieza. */
+.glint { position: absolute; inset: 0; overflow: hidden; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.glint::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 34%, rgba(255, 255, 255, 0.12) 43%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0.12) 57%, transparent 66%);
   animation: glint 7s var(--d, 0s) linear infinite backwards;
 }
-.glint > * { animation: glint-back 7s var(--d, 0s) linear infinite backwards; }
 @keyframes glint { 0% { transform: translateX(-100%); } 22%, 100% { transform: translateX(100%); } }
-@keyframes glint-back { 0% { transform: translateX(100%); } 22%, 100% { transform: translateX(-100%); } }
 
 /* Reflejo que cruza la foto al pasar el mouse y vuelve al salir */
 .glare { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
