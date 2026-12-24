@@ -27,7 +27,7 @@ export default function Home() {
             <span className="block text-chrome-100">
               <span className="blur-in">Relojes</span> <span className="blur-in [animation-delay:90ms]">originales,</span>
             </span>
-            <ShinyText text="en tu muñeca." className="pb-[0.12em] font-normal leading-[1.1]" />
+            <ShinyText text="en tu muñeca." className="mb-0 font-normal leading-[1.1]" />
           </h1>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-chrome-300 sm:text-lg">
             Trabajamos con marcas que conocemos a fondo, como Seiko, Citizen y Casio. Te decimos cuál te queda, te lo
