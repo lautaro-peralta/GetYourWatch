@@ -9,10 +9,19 @@ npm run dev
 
 ## Estructura
 - `src/data/catalog.ts` — productos (fichas verificadas con las webs oficiales), niveles, FAQ, links de WhatsApp/Instagram.
-- `src/store.tsx` — carrito, sesión, cupones y destacados (localStorage, solo demo).
+- `src/store.tsx` — carrito, sesión, catálogo, cupones y pedidos. Con Supabase configurado viven en la base; sin Supabase queda un modo demo en el navegador.
+- `src/admin/` — el panel de gestión (`#/panel`, solo cuentas administradoras).
+- `supabase/migrations/` — la base: tablas, reglas de acceso y cálculos.
 - `src/components/reactbits/` — componentes de React Bits (licencia MIT + Commons Clause, ver `LICENSE-reactbits.md`).
 - `src/fx/` — los efectos en vivo: rayos, metal y cromo. Los shaders son de React Bits, con la misma licencia.
 - `src/pages/` — Inicio, Relojes, Preguntas, Panel.
+
+## Panel
+- Secciones: Resumen, Relojes (un renglón por reloj físico), Ventas, Caja, Pedidos, Catálogo, Clientes y Ajustes.
+- Los datos de gestión están en `stock`, `sales`, `cash_moves`, `cash_counts` y `settings` (migración `20261223000000_gestion.sql`). Solo los lee un administrador (RLS con `is_admin()`).
+- Los costos van en `stock` y nunca en `products`: esa tabla es pública, con todas sus columnas.
+- Los montos se guardan en la moneda en que se pagó, con el dólar de ese día. Los dólares, la ganancia, los estados y los totales los calcula la base (`stock_view`, `sales_view`, `admin_summary()`), así otro sistema puede leer lo mismo sin repetir cuentas.
+- Si falta esa migración, el panel lo avisa y siguen andando Pedidos, Catálogo (solo destacados), Cupones y Clientes.
 
 ## Velocidad
 - `npm run build` termina en `scripts/prerender.mjs`: deja el Inicio dibujado en `index.html`, con el CSS en línea. Lo que se renderiza en el Inicio tiene que dar lo mismo en Node y en el navegador (nada de `window` o `localStorage` durante el render).

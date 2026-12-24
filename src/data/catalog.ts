@@ -119,21 +119,23 @@ export const PRODUCTS: Product[] = [
 
 export interface Tier {
   name: string;
+  /** Compras concretadas: desde cuántas y hasta cuántas. */
   from: number;
   to: number | null;
   pct: number;
   perks: string;
 }
 
-// Niveles con nombre de materiales de caja: de acero a platino.
+// Niveles con nombre de materiales de caja: de acero a platino. Suben con las compras.
+// Mismos cortes que tier_pct() y tier_name() en la base: si cambian, cambiar los dos.
 export const TIERS: Tier[] = [
-  { name: 'Acero', from: 0, to: 5, pct: 0, perks: 'Tu primera compra con WELCOME10: 10% off.' },
-  { name: 'Titanio', from: 6, to: 17, pct: 7, perks: '7% off en todo, siempre. Envío sin cargo en Rosario.' },
-  { name: 'Oro', from: 18, to: 35, pct: 12, perks: 'Te avisamos antes cuando entra algo nuevo. Ajuste de malla sin cargo.' },
-  { name: 'Platino', from: 36, to: null, pct: 18, perks: 'Una limpieza y control de hermeticidad por año, por nuestra cuenta.' },
+  { name: 'Acero', from: 0, to: 0, pct: 0, perks: 'Tu primera compra con WELCOME10: 10% off.' },
+  { name: 'Titanio', from: 1, to: 2, pct: 7, perks: '7% off en todo, siempre. Envío sin cargo en Rosario.' },
+  { name: 'Oro', from: 3, to: 4, pct: 12, perks: 'Te avisamos antes cuando entra algo nuevo. Ajuste de malla sin cargo.' },
+  { name: 'Platino', from: 5, to: null, pct: 18, perks: 'Una limpieza y control de hermeticidad por año, por nuestra cuenta.' },
 ];
 
-export const tierFor = (months: number) => [...TIERS].reverse().find(t => months >= t.from) ?? TIERS[0];
+export const tierFor = (purchases: number) => [...TIERS].reverse().find(t => purchases >= t.from) ?? TIERS[0];
 
 export const FAQS: { q: string; a: string }[] = [
   {
@@ -145,12 +147,12 @@ export const FAQS: { q: string; a: string }[] = [
     a: 'Sí, coordinamos por WhatsApp y lo ves en Rosario. Te lo probás, te ajustamos la malla y te lo llevás puesto.',
   },
   {
-    q: '¿Cómo funciona el descuento por antigüedad?',
-    a: 'Se cuenta desde que creás tu cuenta. A los 6 meses pasás a Titanio (7% off), a los 18 a Oro (12%) y a los 36 a Platino (18%). No tenés que hacer nada: el descuento aparece solo en el carrito.',
+    q: '¿Cómo funciona el descuento del club?',
+    a: 'Suma con cada compra que hacés con tu cuenta. Con la primera pasás a Titanio (7% off de ahí en más), con la tercera a Oro (12%) y con la quinta a Platino (18%). No tenés que hacer nada: el descuento aparece solo en el carrito.',
   },
   {
     q: '¿Cómo uso WELCOME10?',
-    a: 'Lo escribís en el carrito en tu primera compra. No se suma al descuento por antigüedad: se aplica el que más te convenga.',
+    a: 'Lo escribís en el carrito en tu primera compra. No se suma al descuento del club: se aplica el que más te convenga.',
   },
   {
     q: '¿Hacen envíos?',

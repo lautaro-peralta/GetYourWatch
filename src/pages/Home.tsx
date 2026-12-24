@@ -92,18 +92,18 @@ export default function Home() {
       {/* NIVELES */}
       <section className="mx-auto mt-28 max-w-6xl px-5">
         <p className="text-xs uppercase tracking-[0.25em] text-chrome-500">Club GetYourWatch</p>
-        <h2 className="mt-2 max-w-2xl font-display text-3xl sm:text-4xl">Cuanto más tiempo con nosotros, menos pagás.</h2>
+        <h2 className="mt-2 max-w-2xl font-display text-3xl sm:text-4xl">Cuanto más comprás, menos pagás.</h2>
         <p className="mt-3 max-w-xl text-chrome-400">
-          Creás tu cuenta y empieza a contar. El descuento aparece solo en el carrito, no hay que pedir nada.
+          Cada compra con tu cuenta suma. El descuento aparece solo en el carrito, no hay que pedir nada.
         </p>
         <div className="glass relative mt-10 rounded-[2rem] px-6 py-10 sm:px-10">
-          {/* Línea de tiempo: los meses como cuenta de un reloj */}
+          {/* Recorrido de un nivel al otro, según las compras */}
           <div className="absolute left-10 right-10 top-10 hidden h-px bg-gradient-to-r from-white/5 via-white/30 to-white/60 lg:block" aria-hidden="true" />
           <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {TIERS.map(t => (
               <li key={t.name} className="relative flex flex-col items-center text-center lg:pt-8">
                 <span className={`metal-dot metal-${t.name.toLowerCase()} absolute top-0 hidden h-3 w-3 -translate-y-1/2 rounded-full lg:block`} aria-hidden="true" />
-                <p className="font-mono text-xs text-chrome-500">{t.to === null ? `${t.from}+ meses` : `${t.from} a ${t.to} meses`}</p>
+                <p className="font-mono text-xs text-chrome-500">{t.from === 0 ? 'Al crear tu cuenta' : t.to === null ? `${t.from} compras o más` : `${t.from} o ${t.to} compras`}</p>
                 <p className={`metal metal-${t.name.toLowerCase()} mt-3 font-display text-7xl font-semibold leading-none tracking-tight tabular-nums`}>
                   {t.pct}%
                 </p>

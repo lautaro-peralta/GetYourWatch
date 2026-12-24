@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import { onIdle } from './lib/idle';
+import { need } from './lib/need';
 import { page } from './lib/page';
 import { StoreProvider } from './store';
 
@@ -12,7 +13,8 @@ const Product = page(() => import('./pages/Product'));
 const Faq = page(() => import('./pages/Faq'));
 const Admin = page(() => import('./pages/Admin'));
 
-const motionFeatures = () => import('./lib/motion-features').then(f => f.default);
+// Sin las animaciones, lo que aparece con un fundido (el carrito, la cuenta) quedaría invisible.
+const motionFeatures = need(() => import('./lib/motion-features').then(f => f.default));
 
 export function preloadRoute(path: string) {
   const p = path.startsWith('/tienda') ? Shop

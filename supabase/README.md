@@ -17,13 +17,14 @@ Sin esas variables el sitio arranca en modo demo, con todo guardado en el navega
 
 ## Qué hay
 
-- **profiles**: un perfil por cuenta, creado solo al registrarse. La antigüedad cuenta desde `member_since`.
+- **profiles**: un perfil por cuenta, creado solo al registrarse. `extra_purchases` son las compras
+  por fuera de la web que anota un admin.
 - **products**: el catálogo. Lo ve cualquiera; solo el admin lo edita (por ejemplo, los destacados).
 - **promos**: cupones. Solo los ve el admin; los clientes los validan con `quote_cart()`.
 - **orders / order_items**: cada vez que alguien cierra la compra por WhatsApp se registra un pedido con
   `place_order()`. Los pedidos pagados o entregados cuentan como compra del cliente.
 
-Los descuentos (nivel por antigüedad o cupón, el mejor de los dos, no se suman) y los totales se calculan en la
+Los descuentos (nivel según las compras o cupón, el mejor de los dos, no se suman) y los totales se calculan en la
 base: el navegador solo manda qué relojes y qué cupón. Los niveles están repetidos en `tier_pct()` y en `TIERS`
 de `src/data/catalog.ts`: si cambian, hay que cambiar los dos.
 

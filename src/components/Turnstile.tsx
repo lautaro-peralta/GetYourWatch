@@ -61,6 +61,8 @@ const Turnstile = forwardRef<TurnstileHandle, { onToken: (token: string | null) 
         widget.current = ts.render(box.current, {
           sitekey: TURNSTILE_SITE_KEY,
           theme: 'dark',
+          // El recuadro común mide 300 px: en un celular angosto se salía del cartel.
+          size: box.current.clientWidth < 300 ? 'compact' : 'normal',
           language: 'es',
           appearance: 'interaction-only',
           callback: (t: string) => cb.current(t),

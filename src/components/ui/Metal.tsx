@@ -9,7 +9,7 @@ export default function Metal({ name, width, height, className = '', delay = 0 }
   const src = `./img/fx/${name}.webp`;
   const shape = `url(${src})`;
   return (
-    <Fx spec={METAL[name]} className={`relative ${className}`}>
+    <Fx spec={METAL[name]} className={`relative overflow-x-clip ${className}`}>
       {live => (
         <>
           {ready && <img src={src} alt="" width={width} height={height} loading="lazy" decoding="async" className="h-full w-full" />}

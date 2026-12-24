@@ -3,6 +3,7 @@ import { AnimatePresence } from 'motion/react';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useOverlay } from '../lib/overlay';
 import { useStore } from '../store';
 import { tierFor, TIERS } from '../data/catalog';
 import Turnstile, { TURNSTILE_SITE_KEY, type TurnstileHandle } from './Turnstile';
@@ -43,6 +44,7 @@ export default function AccountModal() {
     setForgot(false);
     if (recovering) endRecovery();
   };
+  useOverlay(accountOpen, 'sheet', close);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -99,7 +101,7 @@ export default function AccountModal() {
       {accountOpen && (
         <m.div
           key="account"
-          className="veil fixed inset-0 z-50 grid place-items-center p-4"
+          className="veil fixed inset-0 z-50 grid place-items-center overflow-y-auto overflow-x-hidden overscroll-contain p-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -119,7 +121,7 @@ export default function AccountModal() {
               <h2 className="font-display text-xl">
                 {view === 'recover' ? 'Contraseña nueva' : user ? `Hola, ${user.name.split(' ')[0]}` : 'Tu cuenta'}
               </h2>
-              <button onClick={close} aria-label="Cerrar" className="rounded-full p-2 hover:bg-white/10">
+              <button data-first onClick={close} aria-label="Cerrar" className="rounded-full p-2 hover:bg-white/10">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -275,8 +277,8 @@ export default function AccountModal() {
                 <div className="mt-6 border-t border-dashed border-white/15 pt-4">
                   <p className="mb-2 text-xs text-chrome-500">Cuentas de prueba (solo en la demo)</p>
                   <div className="grid grid-cols-3 gap-2 text-xs">
-                    <Demo label="Cliente nuevo" sub="1 mes" onClick={() => quick('nuevo@gyw.com')} />
-                    <Demo label="Cliente Oro" sub="28 meses" onClick={() => quick('oro@gyw.com')} />
+                    <Demo label="Cliente nuevo" sub="Sin compras" onClick={() => quick('nuevo@gyw.com')} />
+                    <Demo label="Cliente Oro" sub="3 compras" onClick={() => quick('oro@gyw.com')} />
                     <Demo label="Admin" sub="Panel" onClick={() => quick('admin@gyw.com')} />
                   </div>
                 </div>
@@ -339,16 +341,16 @@ function Reveal({ children, top = false }: { children: React.ReactNode; top?: bo
 function Profile({ onPanel, onLogout }: { onPanel: () => void; onLogout: () => void }) {
   const { user } = useStore();
   if (!user) return null;
-  const tier = tierFor(user.months);
+  const tier = tierFor(user.purchases);
   const next = TIERS[TIERS.indexOf(tier) + 1];
-  const progress = next ? (user.months - tier.from) / (next.from - tier.from) : 1;
+  const progress = next ? (user.purchases - tier.from) / (next.from - tier.from) : 1;
   return (
     <div className="space-y-4 text-sm">
       <div className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/10">
         <p className="text-xs uppercase tracking-[0.2em] text-chrome-500">Tu nivel</p>
         <p className="text-chrome mt-1 font-display text-3xl">{tier.name}</p>
         <p className="mt-1 text-chrome-400">
-          {tier.pct > 0 ? `${tier.pct}% off en todo` : 'Sin descuento por antigüedad todavía'} · {user.months} meses con nosotros
+          {tier.pct > 0 ? `${tier.pct}% off en todo` : 'Todavía sin descuento'} · {user.purchases} {user.purchases === 1 ? 'compra' : 'compras'}
         </p>
         {next && (
           <>
@@ -361,7 +363,7 @@ function Profile({ onPanel, onLogout }: { onPanel: () => void; onLogout: () => v
               />
             </div>
             <p className="mt-2 text-xs text-chrome-500">
-              Te faltan {next.from - user.months} meses para {next.name} ({next.pct}% off).
+              {next.from - user.purchases === 1 ? 'Te falta 1 compra' : `Te faltan ${next.from - user.purchases} compras`} para {next.name} ({next.pct}% off).
             </p>
           </>
         )}

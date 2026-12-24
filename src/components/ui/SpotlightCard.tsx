@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { covered } from '../../lib/overlay';
 
 /* Tarjeta con una luz que sigue al mouse: se enciende un poco antes de que llegue, lo acompaña con un
    leve retraso y da un destello al apretar. La luz es un degradé que se corre por detrás: se ve entera
@@ -55,7 +56,7 @@ function listen() {
   listening = new AbortController();
   const on = { signal: listening.signal, passive: true };
   const mouse = (down?: boolean) => (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse' || covered()) return;
     Object.assign(at, { x: e.clientX, y: e.clientY, in: true, down: down ?? at.down });
     wake();
   };

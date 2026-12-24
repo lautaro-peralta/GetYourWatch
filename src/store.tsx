@@ -15,8 +15,10 @@ export interface User {
   email: string;
   name: string;
   admin: boolean;
-  months: number;
+  /** Compras concretadas en total: definen el nivel del club. */
   purchases: number;
+  /** De esas, las que se hicieron por fuera de la web y anotó un administrador. */
+  extraPurchases: number;
 }
 export interface Promo {
   code: string;
@@ -51,6 +53,7 @@ interface Backend {
   /** Prepara la conexión cuando se está por necesitar (cuenta o carrito). */
   warmUp: () => void;
   products: Product[];
+  loadProducts: () => void;
   featuredIds: string[];
   toggleFeatured: (id: string) => void;
   user: User | null;
@@ -67,7 +70,7 @@ interface Backend {
   endRecovery: () => void;
   customers: User[];
   loadCustomers: () => void;
-  setUserMonths: (id: string, months: number) => void;
+  setExtraPurchases: (id: string, n: number) => void;
   promos: Promo[];
   loadPromos: () => void;
   addPromo: (p: Promo) => Promise<string | null>;
@@ -129,16 +132,10 @@ const checkPromo = (p: Promo) => {
   return { code };
 };
 
-const monthsSince = (iso: string) => {
-  const a = new Date(iso);
-  const b = new Date();
-  return Math.max(0, (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() - (b.getDate() < a.getDate() ? 1 : 0));
-};
-const monthsAgo = (n: number) => {
-  const d = new Date();
-  d.setMonth(d.getMonth() - n);
-  return d.toISOString();
-};
+const whole = (n: number) => Math.max(0, Math.floor(n) || 0);
+const withExtra = <T extends { purchases: number; extraPurchases: number }>(u: T, n: number): T => ({
+  ...u, purchases: u.purchases - u.extraPurchases + whole(n), extraPurchases: whole(n),
+});
 
 /* ───────────────────────── Supabase ───────────────────────── */
 
@@ -199,9 +196,9 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
 
   const loadProducts = useCallback(async () => {
     try {
-      // Con sesión va por el cliente: el admin ve también los relojes inactivos.
+      // Un admin puede leer también los ocultos: acá no, para que vea la tienda igual que un cliente.
       const rows = conn.current
-        ? (await (await conn.current).from('products').select('*').order('sort').throwOnError()).data
+        ? (await (await conn.current).from('products').select('*').eq('active', true).order('sort').throwOnError()).data
         : await fetchPublicProducts();
       if (rows) setProducts((rows as ProductRow[]).map(fromRow));
     } catch {
@@ -218,11 +215,11 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
     if (!uid) return setUser(null);
     const sb = await connect();
     const [{ data: p }, { count }] = await Promise.all([
-      sb.from('profiles').select('id, email, name, is_admin, member_since').eq('id', uid).single(),
+      sb.from('profiles').select('id, email, name, is_admin, extra_purchases').eq('id', uid).single(),
       sb.from('orders').select('id', { count: 'exact', head: true }).eq('user_id', uid).in('status', ['pagado', 'entregado']),
     ]);
     if (!p) return setUser(null);
-    setUser({ id: p.id, email: p.email, name: p.name, admin: p.is_admin, months: monthsSince(p.member_since), purchases: count ?? 0 });
+    setUser({ id: p.id, email: p.email, name: p.name, admin: p.is_admin, purchases: (count ?? 0) + p.extra_purchases, extraPurchases: p.extra_purchases });
   }, [connect, uid]);
 
   useEffect(() => {
@@ -236,6 +233,7 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
   return {
     warmUp: () => void connect().catch(() => {}),
     products,
+    loadProducts,
     featuredIds: products.filter(p => p.featured).map(p => p.id),
     toggleFeatured: async id => {
       const p = products.find(x => x.id === id);
@@ -300,16 +298,15 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
       const { data, error } = await (await connect()).rpc('admin_customers');
       if (error) return fail('cargar los clientes');
       setCustomers(
-        (data as { id: string; email: string; name: string; is_admin: boolean; months: number; purchases: number }[]).map(c => ({
-          id: c.id, email: c.email, name: c.name, admin: c.is_admin, months: c.months, purchases: c.purchases,
+        (data as { id: string; email: string; name: string; is_admin: boolean; purchases: number; extra_purchases: number }[]).map(c => ({
+          id: c.id, email: c.email, name: c.name, admin: c.is_admin, purchases: c.purchases, extraPurchases: c.extra_purchases,
         })),
       );
     },
-    setUserMonths: async (id, months) => {
-      const m = Math.max(0, Math.floor(months) || 0);
-      setCustomers(cs => cs.map(c => (c.id === id ? { ...c, months: m } : c)));
-      const { error } = await (await connect()).from('profiles').update({ member_since: monthsAgo(m) }).eq('id', id);
-      if (error) fail('guardar la antigüedad');
+    setExtraPurchases: async (id, n) => {
+      setCustomers(cs => cs.map(c => (c.id === id ? withExtra(c, n) : c)));
+      const { error } = await (await connect()).from('profiles').update({ extra_purchases: whole(n) }).eq('id', id);
+      if (error) fail('guardar las compras');
       else if (id === user?.id) loadUser();
     },
     promos,
@@ -377,9 +374,9 @@ function useSupabaseBackend(notify: (m: string) => void): Backend {
 
 type DemoUser = Omit<User, 'id'> & { password: string };
 const DEMO_USERS: DemoUser[] = [
-  { email: 'nuevo@gyw.com', password: 'demo1234', name: 'Lucas Gómez', admin: false, months: 1, purchases: 0 },
-  { email: 'oro@gyw.com', password: 'demo1234', name: 'Valentina Ríos', admin: false, months: 28, purchases: 3 },
-  { email: 'admin@gyw.com', password: 'demo1234', name: 'Administración', admin: true, months: 40, purchases: 5 },
+  { email: 'nuevo@gyw.com', password: 'demo1234', name: 'Lucas Gómez', admin: false, purchases: 0, extraPurchases: 0 },
+  { email: 'oro@gyw.com', password: 'demo1234', name: 'Valentina Ríos', admin: false, purchases: 3, extraPurchases: 0 },
+  { email: 'admin@gyw.com', password: 'demo1234', name: 'Administración', admin: true, purchases: 5, extraPurchases: 0 },
 ];
 const DEMO_PROMOS: Promo[] = [
   { code: 'WELCOME10', percent: 10, firstPurchaseOnly: true, active: true },
@@ -388,7 +385,7 @@ const DEMO_PROMOS: Promo[] = [
 const toUser = ({ password: _pw, ...u }: DemoUser): User => ({ ...u, id: u.email });
 
 function useDemoBackend(): Backend {
-  const [users, setUsers] = usePersisted('gyw.users.v2', DEMO_USERS);
+  const [users, setUsers] = usePersisted('gyw.users.v3', DEMO_USERS);
   const [promos, setPromos] = usePersisted('gyw.promos.v2', DEMO_PROMOS);
   const [session, setSession] = usePersisted<string | null>('gyw.session.v2', null);
   const [orders, setOrders] = usePersisted<Order[]>('gyw.orders.v1', []);
@@ -398,7 +395,7 @@ function useDemoBackend(): Backend {
 
   const quote = (ids: string[], code: string | null): Quote => {
     const subtotal = PRODUCTS.filter(p => ids.includes(p.id)).reduce((a, p) => a + p.price, 0);
-    const tier = user ? tierFor(user.months) : null;
+    const tier = user ? tierFor(user.purchases) : null;
     let promo: Promo | undefined;
     let promoError: string | null = null;
     if (code) {
@@ -418,6 +415,7 @@ function useDemoBackend(): Backend {
   return {
     warmUp: () => {},
     products: PRODUCTS,
+    loadProducts: () => {},
     featuredIds,
     toggleFeatured: id => setFeatured(f => (f.includes(id) ? f.filter(x => x !== id) : [...f, id])),
     user,
@@ -431,7 +429,7 @@ function useDemoBackend(): Backend {
       const e = email.trim().toLowerCase();
       if (users.some(u => u.email === e)) return { error: 'Ya hay una cuenta con ese mail.' };
       if (password.length < 8) return { error: 'La contraseña tiene que tener al menos 8 caracteres.' };
-      setUsers(us => [...us, { email: e, password, name: name.trim(), admin: false, months: 0, purchases: 0 }]);
+      setUsers(us => [...us, { email: e, password, name: name.trim(), admin: false, purchases: 0, extraPurchases: 0 }]);
       setSession(e);
       return {};
     },
@@ -444,8 +442,7 @@ function useDemoBackend(): Backend {
     endRecovery: () => {},
     customers: users.map(toUser),
     loadCustomers: () => {},
-    setUserMonths: (id, months) =>
-      setUsers(us => us.map(u => (u.email === id ? { ...u, months: Math.max(0, Math.floor(months) || 0) } : u))),
+    setExtraPurchases: (id, n) => setUsers(us => us.map(u => (u.email === id ? withExtra(u, n) : u))),
     promos,
     loadPromos: () => {},
     addPromo: async p => {
@@ -512,7 +509,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     toast,
     notify,
     priceFor: p => {
-      const pct = b.user ? tierFor(b.user.months).pct : 0;
+      const pct = b.user ? tierFor(b.user.purchases).pct : 0;
       return { list: p.price, final: p.price * (1 - pct / 100), pct };
     },
   };
